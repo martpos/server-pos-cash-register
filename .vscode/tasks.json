@@ -8,7 +8,7 @@
         "color": "terminal.ansiGreen",
         "id": "debug-stackframe-focused"
       },
-      "label": "SERVER POS INVENTORY",
+      "label": "SERVER POS CASH REGISTER",
       "promptOnClose": true,
       "isBackground": true,
       "detail": "Ejecution mode developer",
