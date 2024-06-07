@@ -14,19 +14,23 @@
     "lint:fix": "eslint --fix ./src"
   },
   "dependencies": {
-    "@mart-dev/id": "1.0.0",
+    "@mart-dev/id": "1.1.2",
     "axios": "^1.7.2",
     "cors": "2.8.5",
     "dotenv": "16.3.1",
+    "esm": "^3.2.25",
     "express": "4.18.2",
     "mongoose": "8.0.2",
     "mongoose-paginate-v2": "1.7.4",
+    "next-auth": "^4.24.7",
+    "uuid": "^9.0.1",
     "zod": "3.23.8"
   },
   "devDependencies": {
     "@types/cors": "2.8.17",
     "@types/express": "4.17.21",
     "@types/morgan": "1.9.9",
+    "@types/uuid": "^9.0.8",
     "colors": "^1.4.0",
     "eslint": "^9.4.0",
     "eslint-config-prettier": "^9.1.0",
