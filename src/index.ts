@@ -1,7 +1,7 @@
+import { blue, white, yellow } from 'colors';
 import { app } from './app';
 import { PORT, api_info } from './data';
 import { ConnectionDB } from './libs';
-import { white, blue, italic, yellow } from 'colors';
 
 const log = console.log;
 const warn = console.warn;
@@ -13,7 +13,7 @@ const startServer = (port: number) => {
       log(``);
       log(white(api_info.api).bold);
       log(blue(`Server running on port ${port}`));
-      log(italic(`-----▶ http://localhost:${port}`));
+      log('[LOCAL]' + `  http://localhost:${port}`);
     })
     .on('error', (err: any) => {
       if (err?.code === 'EADDRINUSE') {

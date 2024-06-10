@@ -4,14 +4,14 @@ import { green, red } from 'colors';
 
 config();
 
-const { URL_MONGO_DB_ATLAS } = process.env;
+const { URL_MONGO_DB_ATLAS, DEVELOMENT } = process.env;
 
-const URL_DATABASE = URL_MONGO_DB_ATLAS || 'mongodb://localhost:27017/mart-mvp';
+let db = DEVELOMENT === 'true' ? 'mongodb://localhost:27017/mart-mvp' : URL_MONGO_DB_ATLAS!;
 
 export const ConnectionDB = async () => {
   try {
-    await connect(URL_DATABASE);
-    console.log(green('[DB] connected'));
+    await connect(db);
+    console.log(green(`[${DEVELOMENT ? 'DB LOCAL' : 'DB'}] connected`));
     console.log('');
   } catch (error: any) {
     console.log(red('● Disconnected to db'), error.message);

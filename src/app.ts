@@ -1,17 +1,16 @@
 import cors from 'cors';
-import morgan from 'morgan';
 import express, { json } from 'express';
-import { corsConfig } from './config';
-import { api, helloworld, favicon, home, verifyAuth } from './routes';
+import morgan from 'morgan';
 import { cashRegistersRoute } from './apps';
+import { corsConfig } from './config';
 import { auth } from './middleware';
+import { api, helloworld, home, verifyAuth } from './routes';
 
 export const app = express();
 
 app.use(morgan('dev'));
 app.use(cors(corsConfig));
 app.use(json());
-app.use(favicon);
 app.use(home);
 app.use(helloworld);
 app.use(api);
