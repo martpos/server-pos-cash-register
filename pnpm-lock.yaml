@@ -11,12 +11,6 @@ importers:
       '@mart-dev/id':
         specifier: 1.1.2
         version: 1.1.2
-      '@types/swagger-jsdoc':
-        specifier: ^6.0.4
-        version: 6.0.4
-      '@types/swagger-ui-express':
-        specifier: ^4.1.6
-        version: 4.1.6
       axios:
         specifier: ^1.7.2
         version: 1.7.2
@@ -63,6 +57,12 @@ importers:
       '@types/morgan':
         specifier: 1.9.9
         version: 1.9.9
+      '@types/swagger-jsdoc':
+        specifier: ^6.0.4
+        version: 6.0.4
+      '@types/swagger-ui-express':
+        specifier: ^4.1.6
+        version: 4.1.6
       '@types/uuid':
         specifier: ^9.0.8
         version: 9.0.8

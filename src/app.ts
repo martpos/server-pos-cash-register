@@ -2,18 +2,30 @@ import cors from 'cors';
 import express, { json } from 'express';
 import morgan from 'morgan';
 import { cashRegistersRoute } from './apps';
-import { corsConfig } from './config';
+import { corsConfig, swaggerOptions } from './config';
 import { auth } from './middleware';
 import { api, helloworld, home, verifyAuth } from './routes';
+import swaggerUI from 'swagger-ui-express';
+import swaggerJsdoc from 'swagger-jsdoc';
 
 const app = express();
+const specsSwagger = swaggerJsdoc(swaggerOptions);
 
 app.use(morgan('dev'));
 app.use(cors(corsConfig));
 app.use(json());
+
 app.use(home);
 app.use(helloworld);
 app.use(api);
+app.use(
+  '/docs',
+  swaggerUI.serve,
+  swaggerUI.setup(specsSwagger, {
+    customfavIcon: 'https://res.cloudinary.com/jeffersoncloud/image/upload/v1715885335/mart/tqh0oj2b2zo1nbjlcoxh.svg',
+    customSiteTitle: 'Mart Server Pos Cash Register',
+  }),
+);
 app.use('/api/cashRegister', auth, cashRegistersRoute);
 app.use('/api', auth, verifyAuth);
 
