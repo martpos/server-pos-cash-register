@@ -7,7 +7,7 @@ export class CashRegisterMongo implements CashRegisterRepository {
       const results = await model.find({
         created_by,
         $or: [
-          { uuid: { $regex: query, $options: 'i' } },
+          { mid: { $regex: query, $options: 'i' } },
           { name: { $regex: query, $options: 'i' } },
           { description: { $regex: query, $options: 'i' } },
         ],
@@ -32,7 +32,7 @@ export class CashRegisterMongo implements CashRegisterRepository {
     cash_register_id: string,
   ): Promise<CashRegisterEntity | null> {
     try {
-      const cashRegister = await model.findOne({ created_by, uuid: cash_register_id });
+      const cashRegister = await model.findOne({ created_by, mid: cash_register_id });
       return cashRegister;
     } catch (error) {
       return null;
@@ -49,7 +49,7 @@ export class CashRegisterMongo implements CashRegisterRepository {
     cash_register_id: string,
     cash_register: CashRegisterCU,
   ): Promise<CashRegisterEntity | null> {
-    const cashRegisterUpdated = await model.findOneAndUpdate({ created_by, uuid: cash_register_id }, cash_register, {
+    const cashRegisterUpdated = await model.findOneAndUpdate({ created_by, mid: cash_register_id }, cash_register, {
       new: true,
     });
     return cashRegisterUpdated;
@@ -60,7 +60,7 @@ export class CashRegisterMongo implements CashRegisterRepository {
 
     cash_register_id: string,
   ): Promise<CashRegisterEntity | null> {
-    const cashRegisterDeleted = await model.findOneAndDelete({ created_by, uuid: cash_register_id }, { new: true });
+    const cashRegisterDeleted = await model.findOneAndDelete({ created_by, mid: cash_register_id }, { new: true });
     return cashRegisterDeleted;
   }
 }

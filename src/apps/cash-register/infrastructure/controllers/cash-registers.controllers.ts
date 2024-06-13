@@ -77,7 +77,7 @@ export class CashRegisterController {
       total_products_sold: body.total_products_sold,
       money_generated: body.money_generated,
       inventories: body.inventories,
-      created_by: user?.id ?? 'jeff',
+      created_by: user?.id!,
     });
     return res.status(201).json({
       code: 201,

@@ -14,7 +14,7 @@ app.use(json());
 app.use(home);
 app.use(helloworld);
 app.use(api);
-app.use('/api/cashRegister', auth, cashRegistersRoute);
+app.use('/api/cashRegister', cashRegistersRoute);
 app.use('/api', auth, verifyAuth);
 
 export { app };
