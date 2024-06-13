@@ -14,7 +14,7 @@ const schema = new Schema<document>(
     uuid: { type: String, required: true, unique: true },
     mid: { type: String, required: true, unique: true },
     ref: { type: String, required: true, unique: true },
-    pin: { type: Number, default: null },
+    pin: { type: String, default: null },
     name: { type: String, required: true },
     created_by: { type: String, required: true },
     total_products_sold: { type: Number, default: 0 },
