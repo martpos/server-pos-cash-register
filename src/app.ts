@@ -6,7 +6,7 @@ import { corsConfig } from './config';
 import { auth } from './middleware';
 import { api, helloworld, home, verifyAuth } from './routes';
 
-export const app = express();
+const app = express();
 
 app.use(morgan('dev'));
 app.use(cors(corsConfig));
@@ -14,5 +14,7 @@ app.use(json());
 app.use(home);
 app.use(helloworld);
 app.use(api);
-app.use('/api', auth, verifyAuth);
 app.use('/api/cashRegister', auth, cashRegistersRoute);
+app.use('/api', auth, verifyAuth);
+
+export { app };

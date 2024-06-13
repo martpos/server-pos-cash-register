@@ -3,9 +3,8 @@ import { NextFunction } from 'express';
 import { AnyZodObject, ZodError } from 'zod';
 
 export const schemaValidatorZod = (schema: AnyZodObject) => (req: Req, res: Res, next: NextFunction) => {
-  const body = { ...req.body };
   try {
-    schema.parse(body);
+    schema.parse(req.body);
     return next();
   } catch (error) {
     if (error instanceof ZodError) {
