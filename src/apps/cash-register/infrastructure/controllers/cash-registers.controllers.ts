@@ -12,7 +12,7 @@ export class CashRegisterController {
       return res.status(404).json({
         code: 404,
         message: 'No cash registers found',
-        inventory: null,
+        cash_registers: null,
       });
     }
 
