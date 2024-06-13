@@ -3,7 +3,17 @@ import { cashRegisterModel as model } from '../models';
 
 export class CashRegisterMongo implements CashRegisterRepository {
   async searchCashRegistersFromAnAccount(created_by: string, query: string): Promise<CashRegisterEntity[] | null> {
+    if (!created_by) {
+      return null;
+    }
+
     try {
+      const verifyCashRegister = await model.findOne({ created_by });
+
+      if (!verifyCashRegister) {
+        return null;
+      }
+
       const results = await model.find({
         created_by,
         $or: [
@@ -20,6 +30,16 @@ export class CashRegisterMongo implements CashRegisterRepository {
 
   async getCashRegistersFromAnAccount(created_by: string): Promise<CashRegisterPaginate | null> {
     try {
+      if (!created_by) {
+        return null;
+      }
+
+      const verifyCashRegister = await model.findOne({ created_by });
+
+      if (!verifyCashRegister) {
+        return null;
+      }
+
       const cashRegister = await model.paginate({ created_by }, { page: 1, limit: 20, sort: { updatedAt: -1 } });
       return cashRegister;
     } catch (error) {
