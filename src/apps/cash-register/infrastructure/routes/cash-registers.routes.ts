@@ -20,9 +20,9 @@ export const cashRegistersRoute = Router();
 
 const route = cashRegistersRoute;
 
-route.get('/searchCashRegistersFromAnAccount', searchCashRegistersFromAnAccount);
-route.get('/cashRegistersFromAnAccount', getCashRegistersFromAnAccount);
-route.get('/aCashRegisterFromAnAccount/:cash_register_id', getACashRegisterFromAnAccount);
+route.get('/search', searchCashRegistersFromAnAccount);
+route.get('/', getCashRegistersFromAnAccount);
+route.get('/:cash_register_id', getACashRegisterFromAnAccount);
 route.post('/', schemaValidatorZod(createCashRegistersZod), createCashRegister);
 route.put('/:cash_register_id', schemaValidatorZod(updateCashRegistersZod), updateCashRegister);
 route.delete('/:cash_register_id', deleteCashRegister);

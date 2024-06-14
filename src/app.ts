@@ -26,7 +26,7 @@ app.use(
     customSiteTitle: 'Mart Server Pos Cash Register',
   }),
 );
-app.use('/api/cashRegister', auth, cashRegistersRoute);
+app.use('/api/v1/cash-registers', auth, cashRegistersRoute);
 app.use('/api', auth, verifyAuth);
 
 export { app };
