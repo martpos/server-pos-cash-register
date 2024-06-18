@@ -11,13 +11,17 @@ This document describes the interfaces of the models for the cash register manag
 
 ```typescript
 interface CashRegister {
+  uuid: string;
   mid: string;
   ref: string;
+  pin: null | string;
   name: string;
-  pin: number | null;
+  created_by: string;
   total_products_sold: number;
   money_generated: number;
-  inventories: number;
+  inventories: string[];
+  createdAt: string;
+  updatedAt: string;
 }
 ```
 
