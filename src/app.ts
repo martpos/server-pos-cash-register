@@ -3,7 +3,7 @@ import express, { json } from 'express';
 import morgan from 'morgan';
 import { cashRegistersRoute } from './apps';
 import { corsConfig, swaggerOptions } from './config';
-import { auth } from './middleware';
+import { VerifyJwtToken } from './middleware';
 import { api, helloworld, home, verifyAuth } from './routes';
 import swaggerUI from 'swagger-ui-express';
 import swaggerJsdoc from 'swagger-jsdoc';
@@ -26,7 +26,7 @@ app.use(
     customSiteTitle: 'Mart Server Pos Cash Register',
   }),
 );
-app.use('/api/v1/cash-registers', auth, cashRegistersRoute);
-app.use('/api', auth, verifyAuth);
+app.use('/api/v1/cash-registers', VerifyJwtToken, cashRegistersRoute);
+app.use('/api', VerifyJwtToken, verifyAuth);
 
 export { app };

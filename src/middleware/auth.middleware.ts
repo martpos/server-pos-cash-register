@@ -1,58 +1,48 @@
-import { NextFunction, Response } from 'express';
+import jwt from 'jsonwebtoken';
+import { NextFunction, Request, Response } from 'express';
 import { config } from 'dotenv';
-import { decode } from 'next-auth/jwt';
-import { Req, user } from '../models';
-import { red } from 'colors';
+import '../../types';
+import { JwtPayload } from '../types';
 
 config();
 
-export const auth = async (req: Req, res: Response, next: NextFunction) => {
-  const token = req.headers.authorization;
-  const secretKey = process.env.MART_AUTH_TOKEN as string;
-
-  if (!secretKey) {
-    try {
-      throw new Error(
-        'Secret token for authentication is not defined. Please add the MART_AUTH_TOKEN variable to your environment variables.',
-      );
-    } catch (error: any) {
-      console.log('');
-      console.error(`[${red('Error')}] ` + error.message);
-      console.log('');
-    }
-  }
-
-  if (!token) {
-    res.status(403).json({
-      code: 403,
-      message: 'Access denied. No authentication token provided.',
-      type: 'auth',
-    });
-    return;
-  }
-
+export const VerifyJwtToken = (req: Request, res: Response, next: NextFunction) => {
   try {
-    const decoded = await decode({
-      token: token,
-      secret: secretKey,
-    });
+    const token = req.headers.authorization;
+    const secretKey = process.env.SECRET_KEY_TOKEN as string;
 
-    if (!decoded || !decoded.user) {
-      res.status(401).json({
-        code: 401,
-        message: 'Invalid token. Authentication failed.',
-        type: 'auth',
-      });
+    if (secretKey === undefined) {
+      throw new Error('Secret token not defined');
+    }
+
+    if (token === undefined) {
+      res.status(403).json({ code: 403, message: 'Session is required', type: 'auth' });
       return;
     }
 
-    req.user = decoded.user as user;
-    next();
-  } catch (error: any) {
-    res.status(401).json({
-      code: 401,
-      message: 'Authentication failed due to an invalid or expired token.',
-      type: 'auth',
+    jwt.verify(token, secretKey, { algorithms: ['HS256'] }, async (err, data) => {
+      if (err) {
+        return res.status(409).json({
+          code: 409,
+          message: err.message,
+        });
+      }
+
+      if (data) {
+        const jwtData = data as JwtPayload;
+
+        req.auth = {
+          id: jwtData.id,
+          email: jwtData.email,
+          status: jwtData.status,
+          blocked: jwtData.blocked,
+        };
+
+        next();
+      }
+      return;
     });
+  } catch (error) {
+    res.status(401).json({ code: 401, message: 'No session auth' });
   }
 };

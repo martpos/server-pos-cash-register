@@ -1,12 +1,12 @@
-import { Req, Res } from '../../../../models';
+import { Request, Response } from 'express';
 import { CashRegisterUseCases } from '../../app';
 
 export class CashRegisterController {
   constructor(private use: CashRegisterUseCases) {}
 
-  public getCashRegistersFromAnAccount = async (req: Req, res: Res) => {
-    const { user } = req;
-    const cashRegisters = await this.use.getCashRegistersFromAnAccount(user?.id!);
+  public getCashRegistersFromAnAccount = async (req: Request, res: Response) => {
+    const { auth } = req;
+    const cashRegisters = await this.use.getCashRegistersFromAnAccount(auth.id);
 
     if (cashRegisters === null) {
       return res.status(404).json({
@@ -23,8 +23,8 @@ export class CashRegisterController {
     });
   };
 
-  public getACashRegisterFromAnAccount = async (req: Req, res: Res) => {
-    const { params, user } = req;
+  public getACashRegisterFromAnAccount = async (req: Request, res: Response) => {
+    const { params, auth } = req;
 
     if (params.cash_register_id === undefined) {
       return res.status(403).json({
@@ -34,7 +34,7 @@ export class CashRegisterController {
       });
     }
 
-    const cashRegister = await this.use.getACashRegisterFromAnAccount(user?.id!, params.cash_register_id);
+    const cashRegister = await this.use.getACashRegisterFromAnAccount(auth.id, params.cash_register_id);
 
     if (cashRegister === null) {
       return res.status(404).json({
@@ -44,7 +44,7 @@ export class CashRegisterController {
       });
     }
 
-    if (cashRegister?.created_by !== user?.id!) {
+    if (cashRegister?.created_by !== auth.id) {
       return res.status(401).json({
         code: 401,
         message: 'Unauthorized access this cash registers',
@@ -59,25 +59,25 @@ export class CashRegisterController {
     });
   };
 
-  public searchCashRegistersFromAnAccount = async (req: Req, res: Res) => {
+  public searchCashRegistersFromAnAccount = async (req: Request, res: Response) => {
     try {
-      const { query, user } = req;
-      const results = await this.use.searchCashRegistersFromAnAccount(user?.id!, query.search as string);
+      const { query, auth } = req;
+      const results = await this.use.searchCashRegistersFromAnAccount(auth.id, query.search as string);
       return res.json({ results });
     } catch (error) {
       return res.json({ results: null });
     }
   };
 
-  public createCashRegister = async (req: Req, res: Res) => {
-    const { body, user } = req;
+  public createCashRegister = async (req: Request, res: Response) => {
+    const { body, auth } = req;
     const cashRegister = await this.use.createCashRegister({
       name: body.name,
       pin: body.pin,
       total_products_sold: body.total_products_sold,
       money_generated: body.money_generated,
       inventories: body.inventories,
-      created_by: user?.id!,
+      created_by: auth.id,
     });
     return res.status(201).json({
       code: 201,
@@ -86,10 +86,10 @@ export class CashRegisterController {
     });
   };
 
-  public updateCashRegister = async (req: Req, res: Res) => {
-    const { body, params, user } = req;
+  public updateCashRegister = async (req: Request, res: Response) => {
+    const { body, params, auth } = req;
 
-    const cashRegister = await this.use.updateCashRegister(user?.id!, params.cash_register_id, {
+    const cashRegister = await this.use.updateCashRegister(auth.id, params.cash_register_id, {
       name: body.name,
       pin: body.pin,
       inventories: body.inventories,
@@ -104,10 +104,10 @@ export class CashRegisterController {
     });
   };
 
-  public deleteCashRegister = async (req: Req, res: Res) => {
-    const { params, user } = req;
+  public deleteCashRegister = async (req: Request, res: Response) => {
+    const { params, auth } = req;
 
-    const cashRegister = await this.use.deleteCashRegister(user?.id!, params.cash_register_id);
+    const cashRegister = await this.use.deleteCashRegister(auth.id, params.cash_register_id);
     return res.json({
       code: 200,
       message: 'Cash register has been deleted',
