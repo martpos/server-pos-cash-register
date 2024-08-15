@@ -4,7 +4,7 @@
   "description": "This project is part of the cash register management system, which allows users to manage cash registers, perform transactions, generate invoices, and keep track of sales.",
   "main": "index.js",
   "scripts": {
-    "start": "node build/index.js",
+    "start": "node build/src/index.js",
     "dev": "ts-node-dev src/index.ts",
     "build": "tsc",
     "tsc": "tsc",
