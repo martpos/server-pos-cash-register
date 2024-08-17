@@ -30,7 +30,7 @@ export class CashRegisterController {
       return res.status(403).json({
         code: 403,
         message: 'ID Cash Registers is required',
-        inventory: null,
+        cash_register: null,
       });
     }
 
@@ -40,7 +40,7 @@ export class CashRegisterController {
       return res.status(404).json({
         code: 404,
         message: 'Cash Registers not found',
-        inventory: null,
+        cash_register: null,
       });
     }
 
