@@ -1,4 +1,4 @@
-import { CashRegisterCU, CashRegisterEntity, CashRegisterPaginate, CashRegisterRepository } from '../../domain';
+import { CashRegisterCU, CashRegisterEntity, CashRegisterPaginate, CashRegisterRepository, CashRegisterUpdate } from '../../domain';
 import { cashRegisterModel as model } from '../models';
 
 export class CashRegisterMongo implements CashRegisterRepository {
@@ -67,7 +67,7 @@ export class CashRegisterMongo implements CashRegisterRepository {
   async updateCashRegister(
     created_by: string,
     cash_register_id: string,
-    cash_register: CashRegisterCU,
+    cash_register: CashRegisterUpdate,
   ): Promise<CashRegisterEntity | null> {
     const cashRegisterUpdated = await model.findOneAndUpdate({ created_by, uuid: cash_register_id }, cash_register, {
       new: true,
