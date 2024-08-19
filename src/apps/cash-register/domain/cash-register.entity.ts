@@ -13,10 +13,6 @@ export interface CashRegisterCU {
 
 export interface CashRegisterUpdate {
   name: string;
-  pin: string | null;
-  total_products_sold: number;
-  money_generated: number;
-  inventories: string[];
 }
 
 export interface CashRegisterEntity extends CashRegisterCU {
