@@ -91,10 +91,6 @@ export class CashRegisterController {
 
     const cashRegister = await this.use.updateCashRegister(auth.id, params.cash_register_id, {
       name: body.name,
-      pin: body.pin,
-      inventories: body.inventories,
-      money_generated: body.money_generated,
-      total_products_sold: body.total_products_sold,
     });
 
     return res.json({
