@@ -1,7 +1,29 @@
-import { CashRegisterCU, CashRegisterEntity, CashRegisterPaginate, CashRegisterRepository, CashRegisterUpdate } from '../../domain';
+import {
+  CashRegisterCU,
+  CashRegisterEntity,
+  CashRegisterPaginate,
+  CashRegisterRepository,
+  CashRegisterUpdate,
+} from '../../domain';
 import { cashRegisterModel as model } from '../models';
 
 export class CashRegisterMongo implements CashRegisterRepository {
+  async assignedInventory(
+    create_by: string,
+    cash_register_id: string,
+    inventory: string,
+  ): Promise<CashRegisterEntity | null> {
+    try {
+      const cashRegisterUpdated = await model.findOneAndUpdate(
+        { created_by: create_by, uuid: cash_register_id },
+        { $addToSet: { inventories: inventory } },
+        { new: true },
+      );
+      return cashRegisterUpdated;
+    } catch (error) {
+      return null;
+    }
+  }
   async searchCashRegistersFromAnAccount(created_by: string, query: string): Promise<CashRegisterEntity[] | null> {
     if (!created_by) {
       return null;

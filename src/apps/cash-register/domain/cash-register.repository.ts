@@ -5,6 +5,7 @@ export interface CashRegisterRepository {
   getCashRegistersFromAnAccount(create_by: string): Promise<CashRegisterPaginate | null>;
   getACashRegisterFromAnAccount(create_by: string, cash_register_id: string): Promise<CashRegisterEntity | null>;
   createCashRegister(cash_register: CashRegisterCU): Promise<CashRegisterCU | null>;
+  assignedInventory(create_by: string, cash_register_id: string, inventory: string): Promise<CashRegisterEntity | null>;
   updateCashRegister(
     created_by: string,
     cash_register_id: string,

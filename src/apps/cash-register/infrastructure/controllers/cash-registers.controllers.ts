@@ -100,6 +100,18 @@ export class CashRegisterController {
     });
   };
 
+  public assignedInventory = async (req: Request, res: Response) => {
+    const { body, params, auth } = req;
+
+    const cashRegister = await this.use.assignedInventory(auth.id, params.cash_register_id, body.inventory_id);
+
+    return res.json({
+      code: 200,
+      message: 'A new inventory was added',
+      cash_register: cashRegister,
+    });
+  };
+
   public deleteCashRegister = async (req: Request, res: Response) => {
     const { params, auth } = req;
 

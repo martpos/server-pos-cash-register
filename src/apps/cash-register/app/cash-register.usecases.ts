@@ -24,6 +24,11 @@ export class CashRegisterUseCases {
     return cashRegister;
   };
 
+  public assignedInventory = async (create_by: string, cash_register_id: string, inventory: string) => {
+    const cashRegister = await this.use.assignedInventory(create_by, cash_register_id, inventory);
+    return cashRegister;
+  };
+
   public updateCashRegister = async (
     created_by: string,
     cash_register_id: string,
