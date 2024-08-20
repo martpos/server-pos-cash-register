@@ -29,7 +29,7 @@ route.post('/', schemaValidatorZod(createCashRegistersZod), createCashRegister);
 route.put('/:cash_register_id', schemaValidatorZod(updateCashRegistersZod), updateCashRegister);
 route.put('/assignedInventory/:cash_register_id', schemaValidatorZod(assignedInventoryZod), assignedInventory);
 route.delete('/:cash_register_id', deleteCashRegister);
-route.delete(
+route.put(
   '/deleteAssignedInventory/:cash_register_id',
   schemaValidatorZod(assignedInventoryZod),
   deleteAssignedInventory,
