@@ -119,7 +119,7 @@ export class CashRegisterController {
 
     return res.json({
       code: 200,
-      message: 'A new inventory was added',
+      message: 'Inventory removed successfully',
       cash_register: cashRegister,
     });
   };
