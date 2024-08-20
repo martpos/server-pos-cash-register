@@ -29,8 +29,13 @@ export class CashRegisterUseCases {
     return cashRegister;
   };
 
-  public deleteAssignedInventory = async (create_by: string, cash_register_id: string, inventory: string) => {
-    const cashRegister = await this.use.deleteAssignedInventory(create_by, cash_register_id, inventory);
+  public removeAssignedInventory = async (create_by: string, cash_register_id: string, inventory: string) => {
+    const cashRegister = await this.use.removeAssignedInventory(create_by, cash_register_id, inventory);
+    return cashRegister;
+  };
+
+  public removeAssingInventoryFromAllCashRegister = async (create_by: string, inventory: string) => {
+    const cashRegister = await this.use.removeAssingInventoryFromAllCashRegister(create_by, inventory);
     return cashRegister;
   };
 

@@ -16,6 +16,7 @@ const {
   deleteCashRegister,
   assignedInventory,
   deleteAssignedInventory,
+  removeAssingInventoryFromAllCashRegister,
 } = new Controllers(inventoryUseCase);
 
 export const cashRegistersRoute = Router();
@@ -33,4 +34,9 @@ route.put(
   '/deleteAssignedInventory/:cash_register_id',
   schemaValidatorZod(assignedInventoryZod),
   deleteAssignedInventory,
+);
+route.put(
+  '/removeAssingInventoryFromAllCashRegister',
+  schemaValidatorZod(assignedInventoryZod),
+  removeAssingInventoryFromAllCashRegister,
 );

@@ -6,7 +6,8 @@ export interface CashRegisterRepository {
   getACashRegisterFromAnAccount(create_by: string, cash_register_id: string): Promise<CashRegisterEntity | null>;
   createCashRegister(cash_register: CashRegisterCU): Promise<CashRegisterCU | null>;
   assignedInventory(create_by: string, cash_register_id: string, inventory: string): Promise<CashRegisterEntity | null>;
-  deleteAssignedInventory(
+  removeAssingInventoryFromAllCashRegister(create_by: string, inventory: string): Promise<CashRegisterEntity | null>;
+  removeAssignedInventory(
     create_by: string,
     cash_register_id: string,
     inventory: string,

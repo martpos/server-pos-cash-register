@@ -8,7 +8,19 @@ import {
 import { cashRegisterModel as model } from '../models';
 
 export class CashRegisterMongo implements CashRegisterRepository {
-  async deleteAssignedInventory(
+  async removeAssingInventoryFromAllCashRegister(create_by: string, inventory: string): Promise<any | null> {
+    try {
+      const cashRegisterUpdated = await model.updateMany(
+        { created_by: create_by },
+        { $pull: { inventories: inventory } },
+      );
+      return cashRegisterUpdated;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async removeAssignedInventory(
     create_by: string,
     cash_register_id: string,
     inventory: string,

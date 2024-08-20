@@ -115,7 +115,18 @@ export class CashRegisterController {
   public deleteAssignedInventory = async (req: Request, res: Response) => {
     const { body, params, auth } = req;
 
-    const cashRegister = await this.use.deleteAssignedInventory(auth.id, params.cash_register_id, body.inventory_id);
+    const cashRegister = await this.use.removeAssignedInventory(auth.id, params.cash_register_id, body.inventory_id);
+
+    return res.json({
+      code: 200,
+      message: 'Inventory removed successfully',
+      cash_register: cashRegister,
+    });
+  };
+
+  public removeAssingInventoryFromAllCashRegister = async (req: Request, res: Response) => {
+    const { body, auth } = req;
+    const cashRegister = await this.use.removeAssingInventoryFromAllCashRegister(auth.id, body.inventory_id);
 
     return res.json({
       code: 200,
