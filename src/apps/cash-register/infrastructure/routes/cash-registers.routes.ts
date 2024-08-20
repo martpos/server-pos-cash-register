@@ -15,6 +15,7 @@ const {
   updateCashRegister,
   deleteCashRegister,
   assignedInventory,
+  deleteAssignedInventory,
 } = new Controllers(inventoryUseCase);
 
 export const cashRegistersRoute = Router();
@@ -28,3 +29,8 @@ route.post('/', schemaValidatorZod(createCashRegistersZod), createCashRegister);
 route.put('/:cash_register_id', schemaValidatorZod(updateCashRegistersZod), updateCashRegister);
 route.put('/assignedInventory/:cash_register_id', schemaValidatorZod(assignedInventoryZod), assignedInventory);
 route.delete('/:cash_register_id', deleteCashRegister);
+route.delete(
+  '/deleteAssignedInventory/:cash_register_id',
+  schemaValidatorZod(assignedInventoryZod),
+  deleteAssignedInventory,
+);
