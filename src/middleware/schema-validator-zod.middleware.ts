@@ -8,6 +8,7 @@ export const schemaValidatorZod = (schema: AnyZodObject) => (req: Request, res: 
   } catch (error) {
     if (error instanceof ZodError) {
       const errorMessage = error.issues[0].message;
+      console.log(error)
       return res.status(400).json({
         code: 400,
         message: errorMessage,
