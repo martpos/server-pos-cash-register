@@ -27,7 +27,7 @@ route.get('/search', searchCashRegistersFromAnAccount);
 route.get('/', getCashRegistersFromAnAccount);
 route.get('/:cash_register_id', getACashRegisterFromAnAccount);
 route.post('/', schemaValidatorZod(createCashRegistersZod), createCashRegister);
-route.put('/:cash_register_id', schemaValidatorZod(updateCashRegistersZod), updateCashRegister);
+route.put('/edit/:cash_register_id', schemaValidatorZod(updateCashRegistersZod), updateCashRegister);
 route.put('/assignedInventory/:cash_register_id', schemaValidatorZod(assignedInventoryZod), assignedInventory);
 route.delete('/:cash_register_id', deleteCashRegister);
 route.put(
