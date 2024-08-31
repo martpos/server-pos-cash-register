@@ -1,4 +1,4 @@
-export interface CashClousingEntity {
+export interface CashClosingEntity {
   ref: string;
   cash_register_mid: string;
   created_by: string;
@@ -11,24 +11,23 @@ export interface CashClousingEntity {
   money_generated: number;
 }
 
-export type CashClousingRes = Omit<CashClousingEntity, 'ref' | 'cash_register_mid' | 'created_by'>;
-export type CashClousingCreate = Pick<CashClousingEntity, 'cash_register_mid' | 'created_by'>;
+export type CashClosingRes = Omit<CashClosingEntity, 'ref' | 'cash_register_mid' | 'created_by'>;
+export type CashClosingCreate = Pick<CashClosingEntity, 'cash_register_mid' | 'created_by'>;
 
 export interface ResponseData<D = any, P = any> {
-  data: {
+  data?: {
     pagination?: Pagination<P>;
     document?: D;
-  };
+  } | null;
   code: number;
   message?: string;
   is_error?: boolean;
 }
 
 export interface Pagination<T = any> {
-  docs: T[];
-  current_page: number;
-  total_page: number;
-  items: number;
-  total_items: number;
-  limit: number;
+  docs?: T[];
+  current_page?: number;
+  total_page?: number;
+  total_items?: number;
+  limit?: number;
 }

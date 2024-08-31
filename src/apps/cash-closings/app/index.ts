@@ -1,1 +1,1 @@
-export * from './cash-clousing.usecases';
+export * from './cash-closing.usecases';

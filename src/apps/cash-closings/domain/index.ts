@@ -1,3 +1,3 @@
-export * from './cash-clousing.entity';
-export * from './cash-clousing.repository';
-export * from './cash-clousing.value';
+export * from './cash-closing.entity';
+export * from './cash-closing.repository';
+export * from './cash-closing.value';

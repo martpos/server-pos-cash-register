@@ -1,8 +1,8 @@
-import { CashClousingCreate, CashClousingEntity } from './cash-clousing.entity';
+import { CashClosingCreate, CashClosingEntity } from './cash-closing.entity';
 import { mid } from '@mart-dev/id';
 import { v4 as uuid } from 'uuid';
 
-export class CashClousingValue implements CashClousingEntity {
+export class CashClosingValue implements CashClosingEntity {
   ref: string;
   cash_register_mid: string;
   created_by: string;
@@ -14,7 +14,7 @@ export class CashClousingValue implements CashClousingEntity {
   opened_at: Date;
   closed_at: Date | undefined;
 
-  constructor(data: CashClousingCreate) {
+  constructor(data: CashClosingCreate) {
     this.ref = mid({ prefix: 'ref_', length: 32 });
     this.cash_register_mid = data.cash_register_mid;
     this.created_by = data.created_by;

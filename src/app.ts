@@ -1,7 +1,7 @@
 import cors from 'cors';
 import express, { json } from 'express';
 import morgan from 'morgan';
-import { cashRegistersRoute } from './apps';
+import { cashRegistersRoute, cashClosingRoute } from './apps';
 import { corsConfig, swaggerOptions } from './config';
 import { VerifyJwtToken } from './middleware';
 import { api, helloworld, home, verifyAuth } from './routes';
@@ -27,6 +27,7 @@ app.use(
   }),
 );
 app.use('/api/v1/cash-registers', VerifyJwtToken, cashRegistersRoute);
+app.use('/api/v1/cash-closings', VerifyJwtToken, cashClosingRoute);
 app.use('/api', VerifyJwtToken, verifyAuth);
 
 export { app };
