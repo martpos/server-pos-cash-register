@@ -2,6 +2,33 @@ import { CashClosingCreate, CashClosingRepository, CashClosingRes, ResponseData 
 import { cashClosingModel as model } from '../models';
 
 export class CashClosingMongo implements CashClosingRepository {
+  async getOpenCashRegister(created_by: string, cash_register_m_id: string): Promise<ResponseData<CashClosingRes>> {
+    const cashClosing = await model.findOne({ created_by, m_id: cash_register_m_id, is_open: true }, { is_open: 1 });
+
+    if (!cashClosing) {
+      return {
+        code: 404,
+        message: 'Cash register is close',
+        is_error: true,
+        data: {
+          document: {
+            is_open: false,
+          },
+        },
+      };
+    }
+
+    return {
+      code: 200,
+      message: 'Cash Register is open',
+      is_error: false,
+      data: {
+        document: {
+          is_open: cashClosing.is_open,
+        },
+      },
+    };
+  }
   async getAccountCashClosings(created_by: string): Promise<ResponseData<any, CashClosingRes>> {
     try {
       const cashClosings = await model.paginate({ created_by });

@@ -28,4 +28,9 @@ export class CashClosingUseCases {
     const result = await this.use.closeCashClosing(created_by, cash_register_m_id);
     return result;
   };
+
+  public getOpenCashRegister = async (created_by: string, cash_register_m_id: string) => {
+    const result = await this.use.getOpenCashRegister(created_by, cash_register_m_id);
+    return result;
+  };
 }
