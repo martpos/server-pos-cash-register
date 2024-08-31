@@ -12,25 +12,25 @@ export class CashClosingController {
 
   public getCashClosingsByRegister = async (req: Request, res: Response) => {
     const { auth, params } = req;
-    const data = await this.use.getCashClosingsByRegister(auth.id, params.cash_register_mid);
+    const data = await this.use.getCashClosingsByRegister(auth.id, params.cash_register_m_id);
     return res.status(data.code).json(data);
   };
 
   public openCashRegister = async (req: Request, res: Response) => {
     const { auth, body } = req;
-    const data = await this.use.openCashRegister(auth.id, body.cash_register_mid);
+    const data = await this.use.openCashRegister(auth.id, body.cash_register_m_id);
     return res.status(data.code).json(data);
   };
 
   public getCashClosingById = async (req: Request, res: Response) => {
     const { auth, params } = req;
-    const data = await this.use.getCashClosingById(auth.id, params.cash_closing_mid);
+    const data = await this.use.getCashClosingById(auth.id, params.cash_closing_m_id);
     return res.status(data.code).json(data);
   };
 
   public closeCashClosing = async (req: Request, res: Response) => {
     const { auth, params } = req;
-    const data = await this.use.closeCashClosing(auth.id, params.cash_closing_mid);
+    const data = await this.use.closeCashClosing(auth.id, params.cash_register_m_id);
     return res.status(data.code).json(data);
   };
 }

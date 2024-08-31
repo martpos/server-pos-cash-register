@@ -12,7 +12,7 @@ const { getAccountCashClosings, getCashClosingsByRegister, getCashClosingById, o
 const route = cashClosingRoute;
 
 route.get('/byAccount', getAccountCashClosings);
-route.get('/byRegister/:cash_register_mid', getCashClosingsByRegister);
-route.get('/byId/:cash_closing_mid', getCashClosingById);
+route.get('/byRegister/:cash_register_m_id', getCashClosingsByRegister);
+route.get('/byId/:cash_closing_m_id', getCashClosingById);
 route.post('/open', openCashRegister);
-route.put('/close', closeCashClosing);
+route.put('/close/:cash_register_m_id', closeCashClosing);

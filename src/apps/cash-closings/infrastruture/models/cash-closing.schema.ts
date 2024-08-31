@@ -12,9 +12,9 @@ const transform = (_doc: any, ret: any) => {
 const schema = new Schema<document>(
   {
     uuid: { type: String, required: true, unique: true },
-    mid: { type: String, required: true, unique: true },
+    m_id: { type: String, required: true, unique: true },
     ref: { type: String, required: true, unique: true },
-    cash_register_mid: { type: String, required: true },
+    cash_register_m_id: { type: String, required: true },
     is_open: { type: Boolean, required: true },
     opened_at: { type: Date, required: true },
     closed_at: { type: Date, default: undefined },

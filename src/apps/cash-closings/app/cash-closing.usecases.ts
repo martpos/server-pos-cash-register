@@ -8,24 +8,24 @@ export class CashClosingUseCases {
     return docs;
   };
 
-  public getCashClosingsByRegister = async (created_by: string, cash_register_mid: string) => {
-    const docs = await this.use.getCashClosingsByRegister(created_by, cash_register_mid);
+  public getCashClosingsByRegister = async (created_by: string, cash_register_m_id: string) => {
+    const docs = await this.use.getCashClosingsByRegister(created_by, cash_register_m_id);
     return docs;
   };
 
-  public openCashRegister = async (created_by: string, cash_register_mid: string) => {
-    const value = new CashClosingValue({ created_by, cash_register_mid });
+  public openCashRegister = async (created_by: string, cash_register_m_id: string) => {
+    const value = new CashClosingValue({ created_by, cash_register_m_id });
     const result = await this.use.openCashRegister(value);
     return result;
   };
 
-  public getCashClosingById = async (created_by: string, cash_closing_mid: string) => {
-    const doc = await this.use.getCashClosingById(created_by, cash_closing_mid);
+  public getCashClosingById = async (created_by: string, cash_closing_m_id: string) => {
+    const doc = await this.use.getCashClosingById(created_by, cash_closing_m_id);
     return doc;
   };
 
-  public closeCashClosing = async (created_by: string, cash_closing_mid: string) => {
-    const result = await this.use.closeCashClosing(created_by, cash_closing_mid);
+  public closeCashClosing = async (created_by: string, cash_register_m_id: string) => {
+    const result = await this.use.closeCashClosing(created_by, cash_register_m_id);
     return result;
   };
 }

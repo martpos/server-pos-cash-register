@@ -4,10 +4,10 @@ import { v4 as uuid } from 'uuid';
 
 export class CashClosingValue implements CashClosingEntity {
   ref: string;
-  cash_register_mid: string;
+  cash_register_m_id: string;
   created_by: string;
   uuid: string;
-  mid: string;
+  m_id: string;
   is_open: boolean;
   total_products_sold: number;
   money_generated: number;
@@ -16,10 +16,10 @@ export class CashClosingValue implements CashClosingEntity {
 
   constructor(data: CashClosingCreate) {
     this.ref = mid({ prefix: 'ref_', length: 32 });
-    this.cash_register_mid = data.cash_register_mid;
+    this.cash_register_m_id = data.cash_register_m_id;
     this.created_by = data.created_by;
     this.uuid = uuid();
-    this.mid = mid({ prefix: 'ccm_', length: 32 });
+    this.m_id = mid({ prefix: 'ccm_', length: 32 });
     this.is_open = true;
     this.opened_at = new Date();
     this.closed_at = undefined;

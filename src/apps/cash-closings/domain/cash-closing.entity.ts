@@ -1,9 +1,9 @@
 export interface CashClosingEntity {
   ref: string;
-  cash_register_mid: string;
+  cash_register_m_id: string;
   created_by: string;
   uuid: string;
-  mid: string;
+  m_id: string;
   is_open: boolean;
   opened_at: Date;
   closed_at: Date | undefined;
@@ -11,8 +11,8 @@ export interface CashClosingEntity {
   money_generated: number;
 }
 
-export type CashClosingRes = Omit<CashClosingEntity, 'ref' | 'cash_register_mid' | 'created_by'>;
-export type CashClosingCreate = Pick<CashClosingEntity, 'cash_register_mid' | 'created_by'>;
+export type CashClosingRes = Partial<Omit<CashClosingEntity, 'ref' | 'cash_register_m_id' | 'created_by'>>;
+export type CashClosingCreate = Pick<CashClosingEntity, 'cash_register_m_id' | 'created_by'>;
 
 export interface ResponseData<D = any, P = any> {
   data?: {
