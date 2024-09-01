@@ -3,7 +3,7 @@ import { cashClosingModel as model } from '../models';
 
 export class CashClosingMongo implements CashClosingRepository {
   async getOpenCashRegister(created_by: string, cash_register_m_id: string): Promise<ResponseData<CashClosingRes>> {
-    const cashClosing = await model.findOne({ created_by, m_id: cash_register_m_id, is_open: true }, { is_open: 1 });
+    const cashClosing = await model.findOne({ created_by, cash_register_m_id, is_open: true }, { is_open: 1 });
 
     if (!cashClosing) {
       return {
@@ -89,7 +89,7 @@ export class CashClosingMongo implements CashClosingRepository {
     }
 
     try {
-      const cashClosings = await model.paginate({ created_by, m_id });
+      const cashClosings = await model.paginate({ created_by, cash_register_m_id: m_id });
 
       if (!cashClosings) {
         return {
@@ -192,12 +192,13 @@ export class CashClosingMongo implements CashClosingRepository {
       };
     }
     try {
-      const cashClosing = await model.findOne(
-        { created_by: cash_closing.created_by, m_id: cash_closing.cash_register_m_id, is_open: true },
-        { is_open: 1, m_id: 1, uuid: 1 },
-      );
+      const cashClosing = await model.findOne({
+        created_by: cash_closing.created_by,
+        cash_register_m_id: cash_closing.cash_register_m_id,
+        is_open: true,
+      });
 
-      if (cashClosing?.is_open) {
+      if (cashClosing && cashClosing?.is_open === true) {
         return {
           code: 200,
           message: 'Cash Register is already open',
@@ -210,39 +211,40 @@ export class CashClosingMongo implements CashClosingRepository {
             },
           },
         };
-      }
+      } else {
+        const newCashClosing = await model.create(cash_closing);
 
-      const newCashClosing = await model.create(cash_closing);
+        if (!newCashClosing) {
+          return {
+            code: 500,
+            message: 'Failed to create Cash Closing',
+            is_error: true,
+            data: null,
+          };
+        }
 
-      if (!newCashClosing) {
         return {
-          code: 500,
-          message: 'Failed to create Cash Closing',
-          is_error: true,
-          data: null,
+          code: 200,
+          message: 'Cash closing opened',
+          is_error: false,
+          data: {
+            document: {
+              closed_at: newCashClosing.closed_at,
+              is_open: newCashClosing.is_open,
+              m_id: newCashClosing.m_id,
+              money_generated: newCashClosing.money_generated,
+              opened_at: newCashClosing.opened_at,
+              total_products_sold: newCashClosing.total_products_sold,
+              uuid: newCashClosing.uuid,
+            },
+          },
         };
       }
-
-      return {
-        code: 200,
-        message: 'Cash closing opened',
-        is_error: false,
-        data: {
-          document: {
-            closed_at: newCashClosing.closed_at,
-            is_open: newCashClosing.is_open,
-            m_id: newCashClosing.m_id,
-            money_generated: newCashClosing.money_generated,
-            opened_at: newCashClosing.opened_at,
-            total_products_sold: newCashClosing.total_products_sold,
-            uuid: newCashClosing.uuid,
-          },
-        },
-      };
-    } catch (error) {
+    } catch (error: any) {
+      console.log(error);
       return {
         code: 500,
-        message: 'Internal Server Error',
+        message: `Internal Server Error: ${error?.message}`,
         is_error: true,
         data: null,
       };
@@ -259,7 +261,7 @@ export class CashClosingMongo implements CashClosingRepository {
     }
     try {
       const cashClosing = await model.findOneAndUpdate(
-        { created_by, m_id, is_open: true },
+        { created_by, cash_register_m_id: m_id, is_open: true },
         { is_open: false, closed_at: new Date() },
         { new: true },
       );

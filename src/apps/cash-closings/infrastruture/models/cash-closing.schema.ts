@@ -11,16 +11,16 @@ const transform = (_doc: any, ret: any) => {
 
 const schema = new Schema<document>(
   {
-    uuid: { type: String, required: true, unique: true },
-    m_id: { type: String, required: true, unique: true },
-    ref: { type: String, required: true, unique: true },
     cash_register_m_id: { type: String, required: true },
-    is_open: { type: Boolean, required: true },
-    opened_at: { type: Date, required: true },
-    closed_at: { type: Date, default: undefined },
-    total_products_sold: { type: Number, required: true },
-    money_generated: { type: Number, required: true },
     created_by: { type: String, required: true },
+    m_id: { type: String, unique: true },
+    uuid: { type: String, unique: true },
+    ref: { type: String, unique: true },
+    is_open: { type: Boolean },
+    opened_at: { type: Date },
+    closed_at: { type: Date, default: undefined },
+    total_products_sold: { type: Number },
+    money_generated: { type: Number },
   },
   {
     timestamps: true,
