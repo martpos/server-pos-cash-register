@@ -1,3 +1,17 @@
+type Pagination = 'total_items' | 'total_money' | 'invoice_number' | 'mmid' | 'invoice_status' | 'issue_date';
+
+type Create =
+  | 'total_money'
+  | 'money_received'
+  | 'change_given'
+  | 'invoice_status'
+  | 'payment_method'
+  | 'total_items'
+  | 'discounts'
+  | 'customer'
+  | 'billing_address'
+  | 'created_by';
+
 export enum InvoiceStatus {
   Paid = 'paid',
   Unpaid = 'unpaid',
@@ -48,15 +62,17 @@ export interface InvoiceEntity {
   discounts: Discount | null;
 }
 
-export type InvoiceDoc = Partial<Omit<InvoiceEntity, 'due_date' | 'profits' | 'ref'>>;
+export type InvoiceDocument = Partial<Omit<InvoiceEntity, 'due_date' | 'profits' | 'ref'>>;
 
-export type InvoicePagination = Pick<
-  InvoiceEntity,
-  'total_items' | 'total_money' | 'invoice_number' | 'mmid' | 'invoice_status' | 'issue_date'
->;
+export type InvoicePagination = Pick<InvoiceEntity, Pagination>;
 
-export type InvoiceCreate = Pick<
-  InvoiceEntity,
+export type InvoiceCreate = Pick<InvoiceEntity, Create>;
+
+export type InvoiceParamsSort = 'issue_date' | 'created_at' | 'updated_at';
+
+export type InvoiceParamsExpand = 'products';
+
+export type InvoiceParamsSelect =
   | 'total_money'
   | 'money_received'
   | 'change_given'
@@ -66,5 +82,4 @@ export type InvoiceCreate = Pick<
   | 'discounts'
   | 'customer'
   | 'billing_address'
-  | 'created_by'
->;
+  | 'created_by';

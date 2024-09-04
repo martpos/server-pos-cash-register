@@ -19,10 +19,20 @@ export interface Pagination<T = any> {
   limit?: number;
 }
 
-export interface OptionsResponse {
-  pagination?: {
-    page: number;
-    limit?: number;
+interface OptionsResponse {
+  response_type?: 'details' | 'short' | 'status_code';
+}
+
+export interface OptionsPaginationResponse<Sort = string, Select = string[]> extends OptionsResponse {
+  select?: Select[];
+  page?: number;
+  limit?: number;
+  sort?: {
+    field: Sort;
+    direction: 'asc' | 'desc';
   };
-  include_properties?: string[];
+}
+
+export interface OptionsDocumentResponse<Select = string[]> extends OptionsResponse {
+  select?: Select[];
 }
