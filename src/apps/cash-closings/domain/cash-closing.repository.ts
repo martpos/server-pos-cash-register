@@ -1,4 +1,5 @@
-import { CashClosingRes, ResponseData, CashClosingCreate } from './cash-closing.entity';
+import { ResponseData } from '../../../models';
+import { CashClosingRes, CashClosingCreate } from './cash-closing.entity';
 
 export interface CashClosingRepository {
   getAccountCashClosings(created_by: string): Promise<ResponseData<any, CashClosingRes>>;

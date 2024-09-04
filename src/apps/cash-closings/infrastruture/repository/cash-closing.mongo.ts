@@ -1,4 +1,5 @@
-import { CashClosingCreate, CashClosingRepository, CashClosingRes, ResponseData } from '../../domain';
+import { ResponseData } from '../../../../models';
+import { CashClosingCreate, CashClosingRepository, CashClosingRes } from '../../domain';
 import { cashClosingModel as model } from '../models';
 
 export class CashClosingMongo implements CashClosingRepository {
