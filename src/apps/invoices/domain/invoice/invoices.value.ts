@@ -24,10 +24,12 @@ export class InvoiceValue implements InvoiceEntity {
   billing_address: Address | null;
   discounts: Discount | null;
   branch_id: string | null;
-  cash_register_id: string;
   employee_id: string | null;
+  business_id: string | null;
+  cash_register_id: string;
   account_id: string;
-  business_id: string;
+  profit: number;
+  losses: number;
 
   constructor(data: InvoiceCreate) {
     this.invoice_number = mid({ prefix: 'inv_', length: 32, charactersSet: 'numbers' });
@@ -39,12 +41,14 @@ export class InvoiceValue implements InvoiceEntity {
     this.money_received = data.money_received;
     this.change_given = data.change_given;
     this.payment_method = data.payment_method;
-    this.branch_id = data.branch_id;
-    this.business_id = data.business_id;
+    this.losses = data.losses;
+    this.profit = data.profit;
+    this.branch_id = data.branch_id || null;
+    this.business_id = data.business_id || null;
     this.total_items = data.total_items;
-    this.employee_id = data.employee_id;
+    this.employee_id = data.employee_id || null;
     this.invoice_status = data.invoice_status;
-    this.mmid = mid({ length: 6, charactersSet: 'numbers' });
+    this.mmid = mid({ prefix: 'inv_', length: 34 });
     this.account_id = data.account_id;
     this.customer = data.customer;
     this.billing_address = data.billing_address;

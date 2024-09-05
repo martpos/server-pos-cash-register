@@ -55,6 +55,12 @@ const invoiceSchema = new Schema<entity>(
       },
       default: null,
     },
+    branch_id: { type: String, default: null },
+    business_id: { type: String, default: null },
+    employee_id: { type: String, default: null },
+    cash_register_id: { type: String, required: true },
+    profit: { type: Number, required: true },
+    losses: { type: Number, required: true },
   },
   {
     timestamps: true,

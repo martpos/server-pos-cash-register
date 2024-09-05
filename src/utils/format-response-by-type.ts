@@ -11,7 +11,13 @@ export function formatResponseByType(type: ResponseType, res: ResponseData) {
       is_error: res.is_error,
     };
   }
-  if (type === 'status_code') {
+  if (type === 'data') {
+    return {
+      data: res.data,
+      code: res.code,
+    };
+  }
+  if (type === 'code') {
     return {
       code: res.code,
     };

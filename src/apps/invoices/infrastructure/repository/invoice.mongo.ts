@@ -6,16 +6,120 @@ import {
   InvoicePagination,
   InvoiceParamsSelect,
   InvoiceRepository,
+  InvoiceStatus,
+  ProductSoldEntity,
 } from '../../domain';
 import { invoiceModel } from '../models';
+
+function calculateInvoice(products: ProductSoldEntity[], money_received: number, invoice_status: InvoiceStatus) {
+  const total_money = products.reduce((acc, product) => acc + product.final_price * product.quantity, 0);
+  const total_items = products.reduce((acc, product) => acc + product.quantity, 0);
+  const change_given = money_received > total_money ? money_received - total_money : 0;
+
+  const roundToTwoDecimals = (value: number) => Math.round(value * 100) / 100;
+
+  // Calculate profit/loss from products
+  const profit = roundToTwoDecimals(
+    products.reduce((acc, product) => acc + (product.final_price - product.initial_price) * product.quantity, 0),
+  );
+
+  let losses = 0;
+
+  if (invoice_status === 'pending') {
+    // Add internal losses if profit is negative
+    if (profit < 0) {
+      losses = -profit; // Losses are positive values when profit is negative
+    }
+    if (profit < 0 && money_received - total_money < 0) {
+      losses = -profit + total_money - money_received;
+    }
+    if (money_received - total_money < 0) {
+      losses = -profit + total_money - money_received;
+    }
+  }
+
+  return {
+    total_money: roundToTwoDecimals(total_money),
+    money_received: roundToTwoDecimals(money_received),
+    change_given: roundToTwoDecimals(change_given),
+    total_items: total_items,
+    profit: profit < 0 ? 0 : profit, // Show profit as 0 if negative
+    losses: losses,
+  };
+}
 
 export class InvoiceMongo implements InvoiceRepository {
   async createInvoice(
     invoice: InvoiceCreate,
+    products: ProductSoldEntity[],
     options?: OptionsDocumentResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<InvoiceDocument>> {
     try {
-      const newInvoice = await invoiceModel.create(invoice);
+      const { change_given, money_received, profit, total_items, total_money, losses } = calculateInvoice(
+        products,
+        invoice.money_received,
+        invoice.invoice_status,
+      );
+
+      if (products.length === 0) {
+        return {
+          code: 400,
+          message: 'At least one product must be sold.',
+          data: null,
+          is_error: true,
+        };
+      }
+
+      if (invoice.invoice_status === 'canceled') {
+        return {
+          code: 400,
+          message: "can't create a cancelled invoice",
+          data: null,
+          is_error: true,
+        };
+      }
+
+      if (invoice.invoice_status === 'unpaid') {
+        return {
+          code: 400,
+          message: 'The invoice status must be either "paid" or "pending".',
+          data: null,
+          is_error: true,
+        };
+      }
+
+      if (
+        (invoice.invoice_status === 'paid' && money_received < total_money) ||
+        (invoice.invoice_status === 'pending' && money_received < 0)
+      ) {
+        return {
+          code: 400,
+          message: `The money received ${invoice.money_received} is less than the required amount ${total_money} for the invoice.`,
+          data: null,
+          is_error: true,
+        };
+      }
+
+      if (change_given < 0) {
+        return {
+          code: 400,
+          message: 'The change given is less than zero.',
+          data: null,
+          is_error: true,
+        };
+      }
+
+      const invoiceCalculated: InvoiceCreate = {
+        ...invoice,
+        total_money,
+        money_received,
+        change_given,
+        total_items,
+        profit,
+        losses,
+      };
+
+      const newInvoice = await invoiceModel.create(invoiceCalculated);
 
       const AllProperties: InvoiceDocument = {
         mmid: newInvoice.mmid,
@@ -35,9 +139,12 @@ export class InvoiceMongo implements InvoiceRepository {
         business_id: newInvoice.business_id,
         cash_register_id: newInvoice.cash_register_id,
         employee_id: newInvoice.employee_id,
+        profit: newInvoice.profit,
+        losses: newInvoice.losses,
       };
 
-      const doc = pickProperties(AllProperties, options?.select);
+      const doc = options?.select ? pickProperties(AllProperties, options.select) : AllProperties;
+
       const response = formatResponseByType(options?.response_type, {
         code: 201,
         is_error: false,
@@ -47,6 +154,7 @@ export class InvoiceMongo implements InvoiceRepository {
 
       return response;
     } catch (error) {
+      console.error('Error creating invoice:', error);
       return {
         code: 500,
         message: 'Error creating invoice',
@@ -55,6 +163,7 @@ export class InvoiceMongo implements InvoiceRepository {
       };
     }
   }
+
   async getInvoicesByCashRegister(
     account_id: string,
     cash_register_id: string,

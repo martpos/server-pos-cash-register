@@ -44,9 +44,10 @@ export class InvoiceControllers {
         ...body,
         account_id: auth.id,
       },
+      body.products,
       {
         response_type: query.response_type ? String(query.response_type) : undefined,
-        select: String(query.select).split(',') as any,
+        select: (query.select ? String(query.select).split(',') : undefined) as any,
       },
     );
     return res.status(data.code).json(data);

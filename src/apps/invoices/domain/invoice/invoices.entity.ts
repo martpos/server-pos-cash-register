@@ -14,6 +14,8 @@ type Create =
   | 'employee_id'
   | 'branch_id'
   | 'business_id'
+  | 'profit'
+  | 'losses'
   | 'cash_register_id';
 
 export enum InvoiceStatus {
@@ -66,15 +68,17 @@ export interface InvoiceEntity {
   cash_register_id: string;
   branch_id: string | null;
   employee_id: string | null;
+  business_id: string | null;
+  profit: number;
+  losses: number;
   account_id: string;
-  business_id: string;
 }
+
+export type InvoiceCreate = Pick<InvoiceEntity, Create>;
 
 export type InvoiceDocument = Partial<Omit<InvoiceEntity, 'due_date' | 'profits' | 'ref'>>;
 
 export type InvoicePagination = Pick<InvoiceEntity, Pagination>;
-
-export type InvoiceCreate = Pick<InvoiceEntity, Create>;
 
 export type InvoiceParamsSort = 'issue_date' | 'created_at' | 'updated_at';
 

@@ -1,3 +1,2 @@
-export * from './invoices.entity';
-export * from './invoices.repository';
-export * from './invoices.value';
+export * from './invoice';
+export * from './product_sold';
