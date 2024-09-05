@@ -10,7 +10,11 @@ type Create =
   | 'discounts'
   | 'customer'
   | 'billing_address'
-  | 'created_by';
+  | 'account_id'
+  | 'employee_id'
+  | 'branch_id'
+  | 'business_id'
+  | 'cash_register_id';
 
 export enum InvoiceStatus {
   Paid = 'paid',
@@ -56,10 +60,14 @@ export interface InvoiceEntity {
   payment_method: PaymentMethod;
   total_items: number;
   invoice_status: InvoiceStatus;
-  created_by: string;
   customer: Customer | null;
   billing_address: Address | null;
   discounts: Discount | null;
+  cash_register_id: string;
+  branch_id: string | null;
+  employee_id: string | null;
+  account_id: string;
+  business_id: string;
 }
 
 export type InvoiceDocument = Partial<Omit<InvoiceEntity, 'due_date' | 'profits' | 'ref'>>;
@@ -82,4 +90,4 @@ export type InvoiceParamsSelect =
   | 'discounts'
   | 'customer'
   | 'billing_address'
-  | 'created_by';
+  | 'account_id';

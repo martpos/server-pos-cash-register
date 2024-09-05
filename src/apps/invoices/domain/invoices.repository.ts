@@ -1,11 +1,5 @@
 import { OptionsDocumentResponse, OptionsPaginationResponse, ResponseData } from '../../../models';
-import {
-  InvoiceCreate,
-  InvoiceDocument,
-  InvoicePagination,
-  InvoiceParamsSort,
-  InvoiceParamsSelect,
-} from './invoices.entity';
+import { InvoiceCreate, InvoiceDocument, InvoicePagination, InvoiceParamsSelect } from './invoices.entity';
 
 export interface InvoiceRepository {
   createInvoice(
@@ -13,16 +7,16 @@ export interface InvoiceRepository {
     options?: OptionsDocumentResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<InvoiceDocument>>;
   getInvoicesByCashRegister(
-    created_by: string,
+    account_id: string,
     cash_register_id: string,
-    options?: OptionsPaginationResponse<InvoiceParamsSort, InvoiceParamsSelect>,
+    options?: OptionsPaginationResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<any, InvoicePagination>>;
   getInvoicesByAccount(
-    created_by: string,
-    options?: OptionsPaginationResponse<InvoiceParamsSort, InvoiceParamsSelect>,
+    account_id: string,
+    options?: OptionsPaginationResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<any, InvoicePagination>>;
   getInvoiceById(
-    created_by: string,
+    account_id: string,
     invoice_id: string,
     options?: OptionsDocumentResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<InvoiceDocument>>;

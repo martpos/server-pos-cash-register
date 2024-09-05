@@ -1,3 +1,4 @@
+export type ResponseType = 'details' | 'short' | 'status_code' | string | undefined;
 interface DataResponse<Doc = any, Pag = any> {
   pagination?: Pagination<Pag>;
   document?: Doc;
@@ -19,18 +20,15 @@ export interface Pagination<T = any> {
   limit?: number;
 }
 
-interface OptionsResponse {
-  response_type?: 'details' | 'short' | 'status_code';
+export interface OptionsResponse {
+  response_type?: ResponseType;
 }
 
-export interface OptionsPaginationResponse<Sort = string, Select = string[]> extends OptionsResponse {
+export interface OptionsPaginationResponse<Select = string[]> extends OptionsResponse {
   select?: Select[];
   page?: number;
   limit?: number;
-  sort?: {
-    field: Sort;
-    direction: 'asc' | 'desc';
-  };
+  sort?: string;
 }
 
 export interface OptionsDocumentResponse<Select = string[]> extends OptionsResponse {
