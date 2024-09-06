@@ -1,4 +1,4 @@
-export type ResponseType = 'details' | 'short' | 'status_code' | string | undefined;
+export type ResponseType = string | undefined;
 interface DataResponse<Doc = any, Pag = any> {
   pagination?: Pagination<Pag>;
   document?: Doc;

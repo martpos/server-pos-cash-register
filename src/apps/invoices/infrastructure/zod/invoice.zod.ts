@@ -8,13 +8,18 @@ const InvoiceStatusEnum = z.enum(['paid', 'unpaid', 'pending', 'canceled'], {
   errorMap: () => ({ message: 'Invalid invoice status.' }),
 });
 
+const SaleTypeEnum = z.enum(['basic', 'box/unit', 'bulk'], {
+  errorMap: () => ({ message: 'Invalid Sale Type' }),
+});
+
 const ProductSoldSchema = z.object({
   mmid: z.string().min(1, { message: 'Product MMID is required and cannot be empty.' }),
-  name: z.string().min(1, { message: 'Product name is required and cannot be empty.' }),
-  code: z.string().min(1, { message: 'Product code is required and cannot be empty.' }),
+  product_name: z.string().min(1, { message: 'Product name is required and cannot be empty.' }),
+  barcode: z.string().min(1, { message: 'Product barcode is required and cannot be empty.' }),
+  sale_type: SaleTypeEnum,
   quantity: z.number().min(1, { message: 'Quantity must be at least 1.' }),
-  initial_price: z.number().nonnegative({ message: 'Initial price must be a non-negative number.' }),
-  final_price: z.number().nonnegative({ message: 'Final price must be a non-negative number.' }),
+  price_initial: z.number().nonnegative({ message: 'Initial price must be a non-negative number.' }),
+  price_final: z.number().nonnegative({ message: 'Final price must be a non-negative number.' }),
 });
 
 const DiscountSchema = z.object({

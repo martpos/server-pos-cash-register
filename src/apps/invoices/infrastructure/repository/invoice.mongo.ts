@@ -1,50 +1,15 @@
+import mongoose from 'mongoose';
 import { OptionsDocumentResponse, OptionsPaginationResponse, ResponseData } from '../../../../models';
-import { formatResponseByType, pickProperties } from '../../../../utils';
+import { calculateInvoice, formatResponseByType, pickProperties } from '../../../../utils';
 import {
   InvoiceCreate,
   InvoiceDocument,
   InvoicePagination,
   InvoiceParamsSelect,
   InvoiceRepository,
-  InvoiceStatus,
-  ProductSoldEntity,
+  ProductCreate,
 } from '../../domain';
-import { invoiceModel } from '../models';
-
-function calculateInvoice(products: ProductSoldEntity[], money_received: number, invoice_status: InvoiceStatus) {
-  const total_money = products.reduce((acc, product) => acc + product.final_price * product.quantity, 0);
-  const total_items = products.reduce((acc, product) => acc + product.quantity, 0);
-  const change_given = money_received > total_money ? money_received - total_money : 0;
-
-  const roundToTwoDecimals = (value: number) => Math.round(value * 100) / 100;
-
-  const profit = roundToTwoDecimals(
-    products.reduce((acc, product) => acc + (product.final_price - product.initial_price) * product.quantity, 0),
-  );
-
-  let losses = 0;
-
-  if (invoice_status === 'pending' || invoice_status === 'paid') {
-    if (profit < 0) {
-      losses = -profit;
-    }
-    if (profit < 0 && money_received - total_money < 0) {
-      losses = -profit + total_money - money_received;
-    }
-    if (money_received - total_money < 0) {
-      losses = -profit + total_money - money_received;
-    }
-  }
-
-  return {
-    total_money: roundToTwoDecimals(total_money),
-    money_received: roundToTwoDecimals(money_received),
-    change_given: roundToTwoDecimals(change_given),
-    total_items: total_items,
-    profit: profit < 0 ? 0 : profit,
-    losses: roundToTwoDecimals(losses),
-  };
-}
+import { invoiceModel, productSoldModel } from '../models';
 
 export class InvoiceMongo implements InvoiceRepository {
   async updateStatusInvoice(
@@ -77,16 +42,13 @@ export class InvoiceMongo implements InvoiceRepository {
   }
   async createInvoice(
     invoice: InvoiceCreate,
-    products: ProductSoldEntity[],
+    products: ProductCreate[],
     options?: OptionsDocumentResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<InvoiceDocument>> {
-    try {
-      const { change_given, money_received, profit, total_items, total_money, losses } = calculateInvoice(
-        products,
-        invoice.money_received,
-        invoice.invoice_status,
-      );
+    const session = await mongoose.startSession();
+    session.startTransaction();
 
+    try {
       if (products.length === 0) {
         return {
           code: 400,
@@ -113,6 +75,12 @@ export class InvoiceMongo implements InvoiceRepository {
           is_error: true,
         };
       }
+
+      const { change_given, money_received, profit, total_items, total_money, losses } = calculateInvoice(
+        products,
+        invoice.money_received,
+        invoice.invoice_status,
+      );
 
       if (
         (invoice.invoice_status === 'paid' && money_received < total_money) ||
@@ -145,42 +113,61 @@ export class InvoiceMongo implements InvoiceRepository {
         losses,
       };
 
-      const newInvoice = await invoiceModel.create(invoiceCalculated);
+      try {
+        const newInvoice = await invoiceModel.create([invoiceCalculated], { session });
 
-      const AllProperties: InvoiceDocument = {
-        mmid: newInvoice.mmid,
-        invoice_number: newInvoice.invoice_number,
-        issue_date: newInvoice.issue_date,
-        total_money: newInvoice.total_money,
-        money_received: newInvoice.money_received,
-        change_given: newInvoice.change_given,
-        payment_method: newInvoice.payment_method,
-        invoice_status: newInvoice.invoice_status,
-        total_items: newInvoice.total_items,
-        billing_address: newInvoice.billing_address,
-        customer: newInvoice.customer,
-        discounts: newInvoice.discounts,
-        account_id: newInvoice.account_id,
-        branch_id: newInvoice.branch_id,
-        business_id: newInvoice.business_id,
-        cash_register_id: newInvoice.cash_register_id,
-        employee_id: newInvoice.employee_id,
-        profit: newInvoice.profit,
-        losses: newInvoice.losses,
-      };
+        const productsData = products.map((p) => ({ ...p, invoice_id: newInvoice[0]._id }));
 
-      const doc = options?.select ? pickProperties(AllProperties, options.select) : AllProperties;
+        await productSoldModel.insertMany(productsData, { session, ordered: false });
 
-      const response = formatResponseByType(options?.response_type, {
-        code: 201,
-        is_error: false,
-        message: 'Invoice created successfully',
-        data: { document: doc },
-      });
+        await session.commitTransaction();
 
-      return response;
+        const AllPropertiesInvoice: InvoiceDocument = {
+          mmid: newInvoice[0].mmid,
+          invoice_number: newInvoice[0].invoice_number,
+          issue_date: newInvoice[0].issue_date,
+          total_money: newInvoice[0].total_money,
+          money_received: newInvoice[0].money_received,
+          change_given: newInvoice[0].change_given,
+          payment_method: newInvoice[0].payment_method,
+          invoice_status: newInvoice[0].invoice_status,
+          total_items: newInvoice[0].total_items,
+          billing_address: newInvoice[0].billing_address,
+          customer: newInvoice[0].customer,
+          discounts: newInvoice[0].discounts,
+          account_id: newInvoice[0].account_id,
+          branch_id: newInvoice[0].branch_id,
+          business_id: newInvoice[0].business_id,
+          cash_register_id: newInvoice[0].cash_register_id,
+          employee_id: newInvoice[0].employee_id,
+          profit: newInvoice[0].profit,
+          losses: newInvoice[0].losses,
+        };
+
+        const invoiceCreated = options?.select
+          ? pickProperties(AllPropertiesInvoice, options.select)
+          : AllPropertiesInvoice;
+
+        const response = formatResponseByType(options?.response_type, {
+          code: 201,
+          is_error: false,
+          message: 'Invoice created successfully',
+          data: { document: invoiceCreated },
+        });
+
+        return response;
+      } catch (error) {
+        await session.abortTransaction();
+        return {
+          code: 500,
+          message: 'Error creating invoice or products',
+          is_error: true,
+          data: null,
+        };
+      } finally {
+        session.endSession();
+      }
     } catch (error) {
-      console.error('Error creating invoice:', error);
       return {
         code: 500,
         message: 'Error creating invoice',

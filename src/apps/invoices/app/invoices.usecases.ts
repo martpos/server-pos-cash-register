@@ -6,7 +6,7 @@ import {
   InvoiceParamsSelect,
   InvoiceRepository,
   InvoiceValue,
-  ProductSoldEntity,
+  ProductCreate,
 } from '../domain';
 
 export class InvoiceUseCases {
@@ -50,7 +50,7 @@ export class InvoiceUseCases {
 
   public createInvoice = async (
     invoice: InvoiceCreate,
-    products: ProductSoldEntity[],
+    products: ProductCreate[],
     options?: OptionsDocumentResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<InvoiceDocument>> => {
     const value = new InvoiceValue(invoice);

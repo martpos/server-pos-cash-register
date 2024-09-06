@@ -2,14 +2,14 @@ import mongoosePaginate from 'mongoose-paginate-v2';
 import { PaginateModel, Schema, model, Document } from 'mongoose';
 import { InvoiceEntity, InvoiceStatus, PaymentMethod } from '../../domain';
 
-interface entity extends Document, InvoiceEntity {}
+interface Entity extends Document, InvoiceEntity {}
 
 const transform = (_doc: any, ret: any) => {
   delete ret.id;
   return ret;
 };
 
-const invoiceSchema = new Schema<entity>(
+const invoiceSchema = new Schema<Entity>(
   {
     mmid: { type: String, required: true, unique: true },
     ref: { type: String, required: true, unique: true },
@@ -72,6 +72,6 @@ const invoiceSchema = new Schema<entity>(
 
 invoiceSchema.plugin(mongoosePaginate);
 
-const invoiceModel = model<entity, PaginateModel<entity>>('Invoice', invoiceSchema);
+const invoiceModel = model<Entity, PaginateModel<Entity>>('Invoice', invoiceSchema);
 
 export { invoiceModel };

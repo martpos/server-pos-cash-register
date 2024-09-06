@@ -1,11 +1,11 @@
 import { OptionsDocumentResponse, OptionsPaginationResponse, ResponseData } from '../../../../models';
+import { ProductCreate } from '../product_sold';
 import { InvoiceCreate, InvoiceDocument, InvoicePagination, InvoiceParamsSelect } from './invoices.entity';
-import { ProductSoldEntity } from '../product_sold';
 
 export interface InvoiceRepository {
   createInvoice(
     invoice: InvoiceCreate,
-    products: ProductSoldEntity[],
+    products: ProductCreate[],
     options?: OptionsDocumentResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<InvoiceDocument>>;
   updateStatusInvoice(

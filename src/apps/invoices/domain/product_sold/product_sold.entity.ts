@@ -1,9 +1,18 @@
+export enum SaleType {
+  Basic = 'basic',
+  BoxUnit = 'box/unit',
+  Bulk = 'bulk',
+}
+
 export interface ProductSoldEntity {
   mmid: string;
-  name: string;
-  code: string;
+  product_name: string;
+  barcode: string;
+  sale_type: SaleType;
   quantity: number;
-  initial_price: number;
-  final_price: number;
+  price_initial: number;
+  price_final: number;
   invoice_id: string;
 }
+
+export type ProductCreate = Omit<ProductSoldEntity, 'invoice_id'>;
