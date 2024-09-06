@@ -1,0 +1,94 @@
+[
+  {
+    "tipo_producto": "Básico",
+    "id": "001",
+    "nombre": "Leche Entera",
+    "descripcion": "Leche entera en presentación de 1 litro.",
+    "precio_por_unidad": 1.00,
+    "precio_inicial_por_unidad": 0.70,
+    "cantidad_disponible": 100,
+    "umbral_stock_bajo": 20,
+    "codigo_barras": "012345678901",
+    "imagen_principal": "https://example.com/images/leche-entera.jpg",
+    "imagenes_adicionales": [
+      "https://example.com/images/leche-entera-1.jpg",
+      "https://example.com/images/leche-entera-2.jpg"
+    ],
+    "categoria": "Lácteos",
+    "iva": 0.19,
+    "iva_cost_por_unidad": 0.19,
+    "descuento": {
+      "monto_por_unidad": 0.10,
+      "fecha_expiracion": "2024-10-01"
+    },
+    "fecha_creacion": "2024-03-15",
+    "fecha_ultima_actualizacion": "2024-09-01"
+  },
+  {
+    "tipo_producto": "Caja/Unidad",
+    "id": "002",
+    "nombre": "Jugo de Naranja",
+    "descripcion": "Caja de 12 unidades de jugo de naranja, 1 litro cada uno.",
+    "precio_por_unidad": 1.20,
+    "precio_por_caja": 12.00,
+    "precio_inicial_por_unidad": 0.80,
+    "precio_inicial_por_caja": 9.60,
+    "cantidad_por_caja": 12,
+    "cantidad_disponible_por_caja": 5,
+    "cantidad_disponible_por_unidad": 60,
+    "umbral_stock_bajo_por_unidad": 10,
+    "umbral_stock_bajo_por_caja": 2,
+    "codigo_barras": "098765432109",
+    "imagen_principal": "https://example.com/images/jugo-naranja.jpg",
+    "imagenes_adicionales": [
+      "https://example.com/images/jugo-naranja-1.jpg",
+      "https://example.com/images/jugo-naranja-2.jpg"
+    ],
+    "categoria": "Bebidas",
+    "iva": 0.19,
+    "iva_cost_por_unidad": 0.23,
+    "iva_cost_por_caja": 2.28,
+    "descuento": {
+      "monto_por_unidad": 0.20,
+      "monto_por_caja": 2.00,
+      "fecha_expiracion": "2024-10-01"
+    },
+    "fecha_creacion": "2024-03-15",
+    "fecha_ultima_actualizacion": "2024-09-01"
+  },
+  {
+    "tipo_producto": "Bulk",
+    "id": "003",
+    "nombre": "Harina de Trigo",
+    "descripcion": "Harina de trigo a granel, vendida en kilogramos.",
+    "precio_por_kilo": 0.50,
+    "precio_inicial_por_kilo": 0.30,
+    "cantidad_disponible": 500,
+    "umbral_stock_bajo": 50,
+    "codigo_barras": "112233445566",
+    "imagen_principal": "https://example.com/images/harina-trigo.jpg",
+    "imagenes_adicionales": [
+      "https://example.com/images/harina-trigo-1.jpg",
+      "https://example.com/images/harina-trigo-2.jpg"
+    ],
+    "categoria": "Granos",
+    "iva": 0.19,
+    "iva_cost_por_kilo": 0.10,
+    "descuento": {
+      "monto_por_kilo": 0.05,
+      "fecha_expiracion": "2024-10-01"
+    },
+    "fecha_creacion": "2024-03-15",
+    "fecha_ultima_actualizacion": "2024-09-01"
+  },
+  {
+    "tipo_producto" : "Venta",
+    "product_id": "001",
+    "product_name": "Leche Entera",
+    "sale_type": "basic",
+    "quantity": 10,
+    "price_initial": 0.70,
+    "price_final": 0.85,
+    "sale_date": "2024-09-05T14:30:00Z"
+  }
+]
