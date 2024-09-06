@@ -38,6 +38,16 @@ export class InvoiceUseCases {
     return invoice;
   };
 
+  public updateStatusInvoice = async (
+    account_id: string,
+    invoice_id: string,
+    status: 'unpaid' | 'canceled',
+    options?: OptionsDocumentResponse<InvoiceParamsSelect>,
+  ): Promise<ResponseData<InvoiceDocument>> => {
+    const invoice = await this.use.updateStatusInvoice(account_id, invoice_id, status, options);
+    return invoice;
+  };
+
   public createInvoice = async (
     invoice: InvoiceCreate,
     products: ProductSoldEntity[],

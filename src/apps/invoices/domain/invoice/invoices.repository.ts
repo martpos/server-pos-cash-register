@@ -8,6 +8,12 @@ export interface InvoiceRepository {
     products: ProductSoldEntity[],
     options?: OptionsDocumentResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<InvoiceDocument>>;
+  updateStatusInvoice(
+    account_id: string,
+    invoice_id: string,
+    status: 'unpaid' | 'canceled',
+    options?: OptionsDocumentResponse<InvoiceParamsSelect>,
+  ): Promise<ResponseData<InvoiceDocument>>;
   getInvoicesByCashRegister(
     account_id: string,
     cash_register_id: string,

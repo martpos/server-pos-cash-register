@@ -52,4 +52,13 @@ export class InvoiceControllers {
     );
     return res.status(data.code).json(data);
   };
+
+  public updateStatusInvoice = async (req: Request, res: Response) => {
+    const { auth, params, query, body } = req;
+    const data = await this.use.updateStatusInvoice(auth.id, params.invoice_id, body.invoice_status, {
+      response_type: query.response_type ? String(query.response_type) : undefined,
+      select: (query.select ? String(query.select).split(',') : undefined) as any,
+    });
+    return res.status(data.code).json(data);
+  };
 }

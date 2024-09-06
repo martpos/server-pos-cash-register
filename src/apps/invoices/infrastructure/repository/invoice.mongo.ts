@@ -18,17 +18,15 @@ function calculateInvoice(products: ProductSoldEntity[], money_received: number,
 
   const roundToTwoDecimals = (value: number) => Math.round(value * 100) / 100;
 
-  // Calculate profit/loss from products
   const profit = roundToTwoDecimals(
     products.reduce((acc, product) => acc + (product.final_price - product.initial_price) * product.quantity, 0),
   );
 
   let losses = 0;
 
-  if (invoice_status === 'pending') {
-    // Add internal losses if profit is negative
+  if (invoice_status === 'pending' || invoice_status === 'paid') {
     if (profit < 0) {
-      losses = -profit; // Losses are positive values when profit is negative
+      losses = -profit;
     }
     if (profit < 0 && money_received - total_money < 0) {
       losses = -profit + total_money - money_received;
@@ -43,12 +41,40 @@ function calculateInvoice(products: ProductSoldEntity[], money_received: number,
     money_received: roundToTwoDecimals(money_received),
     change_given: roundToTwoDecimals(change_given),
     total_items: total_items,
-    profit: profit < 0 ? 0 : profit, // Show profit as 0 if negative
-    losses: losses,
+    profit: profit < 0 ? 0 : profit,
+    losses: roundToTwoDecimals(losses),
   };
 }
 
 export class InvoiceMongo implements InvoiceRepository {
+  async updateStatusInvoice(
+    account_id: string,
+    invoice_id: string,
+    status: 'unpaid' | 'canceled',
+    options?: OptionsDocumentResponse<InvoiceParamsSelect>,
+  ): Promise<ResponseData<InvoiceDocument>> {
+    const select = [...(options?.select ?? []), '-_id'];
+
+    const invoice = await invoiceModel
+      .findOneAndUpdate({ account_id, mmid: invoice_id }, { invoice_status: status }, { new: true })
+      .select(select);
+
+    if (!invoice) {
+      return formatResponseByType(options?.response_type, {
+        code: 404,
+        message: 'Invoice not found.',
+        data: null,
+        is_error: true,
+      });
+    }
+
+    return formatResponseByType(options?.response_type, {
+      code: 200,
+      message: 'Invoice status updated successfully.',
+      data: { document: invoice },
+      is_error: false,
+    });
+  }
   async createInvoice(
     invoice: InvoiceCreate,
     products: ProductSoldEntity[],
@@ -269,9 +295,8 @@ export class InvoiceMongo implements InvoiceRepository {
     options?: OptionsDocumentResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<InvoiceDocument>> {
     try {
-      const invoice = await invoiceModel
-        .findOne({ account_id, mmid: invoice_id })
-        .select([...(options?.select ?? []), '-_id']);
+      const select = [...(options?.select ?? []), '-_id'];
+      const invoice = await invoiceModel.findOne({ account_id, mmid: invoice_id }).select(select);
 
       if (!invoice) {
         return formatResponseByType(options?.response_type, {

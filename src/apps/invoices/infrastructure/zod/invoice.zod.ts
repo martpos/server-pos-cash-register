@@ -51,4 +51,10 @@ const InvoiceCreateSchema = z.object({
   products: z.array(ProductSoldSchema).min(1, { message: 'At least one product must be provided.' }),
 });
 
-export { InvoiceCreateSchema };
+const InvoiceUpdateSchema = z.object({
+  invoice_status: z.enum(['unpaid', 'canceled'], {
+    errorMap: () => ({ message: 'Invalid invoice status.' }),
+  }),
+});
+
+export { InvoiceCreateSchema, InvoiceUpdateSchema };
