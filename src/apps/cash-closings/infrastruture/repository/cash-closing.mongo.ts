@@ -4,7 +4,7 @@ import { cashClosingModel as model } from '../models';
 
 export class CashClosingMongo implements CashClosingRepository {
   async getOpenCashRegister(created_by: string, cash_register_m_id: string): Promise<ResponseData<CashClosingRes>> {
-    const cashClosing = await model.findOne({ created_by, cash_register_m_id, is_open: true }, { is_open: 1 });
+    const cashClosing = await model.findOne({ created_by, cash_register_m_id, is_open: true });
 
     if (!cashClosing) {
       return {
@@ -24,9 +24,7 @@ export class CashClosingMongo implements CashClosingRepository {
       message: 'Cash Register is open',
       is_error: false,
       data: {
-        document: {
-          is_open: cashClosing.is_open,
-        },
+        document: cashClosing,
       },
     };
   }
