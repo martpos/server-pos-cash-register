@@ -13,13 +13,17 @@ const SaleTypeEnum = z.enum(['basic', 'box/unit', 'bulk'], {
 });
 
 const ProductSoldSchema = z.object({
-  mmid: z.string().min(1, { message: 'Product MMID is required and cannot be empty.' }),
-  product_name: z.string().min(1, { message: 'Product name is required and cannot be empty.' }),
-  barcode: z.string().min(1, { message: 'Product barcode is required and cannot be empty.' }),
+  name: z.string().min(1, { message: 'The product name is required and cannot be empty.' }),
+  price_final: z.number().nonnegative({ message: 'The final price must be a non-negative number.' }),
+  initial_price: z.number().nonnegative({ message: 'The initial price must be a non-negative number.' }),
+  barcode: z.string().min(1, { message: 'The product barcode is required and cannot be empty.' }),
+  price_final_plus_iva: z
+    .number()
+    .nonnegative({ message: 'The final price including IVA must be a non-negative number.' }),
+  quantity: z.number().min(1, { message: 'The quantity must be at least 1.' }),
+  iva: z.number().nonnegative({ message: 'The IVA must be a non-negative number.' }),
+  mmid: z.string().min(1, { message: 'The product MMID is required and cannot be empty.' }),
   sale_type: SaleTypeEnum,
-  quantity: z.number().min(1, { message: 'Quantity must be at least 1.' }),
-  price_initial: z.number().nonnegative({ message: 'Initial price must be a non-negative number.' }),
-  price_final: z.number().nonnegative({ message: 'Final price must be a non-negative number.' }),
 });
 
 const DiscountSchema = z.object({
@@ -46,6 +50,7 @@ const InvoiceCreateSchema = z.object({
   invoice_status: InvoiceStatusEnum,
   payment_method: PaymentMethodEnum,
   cash_register_id: z.string().min(1, { message: 'Cash register ID is required and cannot be empty.' }),
+  cash_closing_id: z.string().min(1, { message: 'Cash closing ID is required and cannot be empty.' }),
   discounts: DiscountSchema.optional(),
   customer: CustomerSchema.optional(),
   billing_address: AddressSchema.optional(),
@@ -53,7 +58,7 @@ const InvoiceCreateSchema = z.object({
   employee_id: z.string().optional(),
   branch_id: z.string().optional(),
   business_id: z.string().optional(),
-  products: z.array(ProductSoldSchema).min(1, { message: 'At least one product must be provided.' }),
+  products_sold: z.array(ProductSoldSchema).min(1, { message: 'At least one product must be provided.' }),
 });
 
 const InvoiceUpdateSchema = z.object({

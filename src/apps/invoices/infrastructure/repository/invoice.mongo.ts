@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { OptionsDocumentResponse, OptionsPaginationResponse, ResponseData } from '../../../../models';
 import { calculateInvoice, formatResponseByType, pickProperties } from '../../../../utils';
 import {
+  DecreaseQuantityProduct,
   InvoiceCreate,
   InvoiceDocument,
   InvoicePagination,
@@ -76,11 +77,17 @@ export class InvoiceMongo implements InvoiceRepository {
         };
       }
 
-      const { change_given, money_received, profit, total_items, total_money, losses } = calculateInvoice(
-        products,
-        invoice.money_received,
-        invoice.invoice_status,
-      );
+      const {
+        change_given,
+        money_received,
+        profit,
+        total_items,
+        total_money,
+        losses,
+        profit_plus_taxes,
+        subtotal,
+        taxes_amount,
+      } = calculateInvoice(products, invoice.money_received, invoice.invoice_status);
 
       if (
         (invoice.invoice_status === 'paid' && money_received < total_money) ||
@@ -111,14 +118,27 @@ export class InvoiceMongo implements InvoiceRepository {
         total_items,
         profit,
         losses,
+        profit_plus_taxes,
+        subtotal,
+        taxes_amount,
       };
 
       try {
         const newInvoice = await invoiceModel.create([invoiceCalculated], { session });
 
-        const productsData = products.map((p) => ({ ...p, invoice_id: newInvoice[0]._id }));
+        const productsSoldData = products.map((product) => ({ ...product, invoice_id: newInvoice[0].mmid }));
 
-        await productSoldModel.insertMany(productsData, { session, ordered: false });
+        await productSoldModel.insertMany(productsSoldData, { session, ordered: false });
+
+        const decreaseQuantityProduct: DecreaseQuantityProduct[] = products.map((product) => {
+          return {
+            mmid: product.mmid,
+            decrease_quantity: product.quantity,
+          };
+        });
+
+        // Send the decrease quantity products to the API inventory
+        console.log('decreaseQuantityProduct:', decreaseQuantityProduct);
 
         await session.commitTransaction();
 
@@ -176,7 +196,6 @@ export class InvoiceMongo implements InvoiceRepository {
       };
     }
   }
-
   async getInvoicesByCashRegister(
     account_id: string,
     cash_register_id: string,

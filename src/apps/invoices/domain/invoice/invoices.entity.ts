@@ -1,23 +1,5 @@
 type Pagination = 'total_items' | 'total_money' | 'invoice_number' | 'mmid' | 'invoice_status' | 'issue_date';
 
-type Create =
-  | 'total_money'
-  | 'money_received'
-  | 'change_given'
-  | 'invoice_status'
-  | 'payment_method'
-  | 'total_items'
-  | 'discounts'
-  | 'customer'
-  | 'billing_address'
-  | 'account_id'
-  | 'employee_id'
-  | 'branch_id'
-  | 'business_id'
-  | 'profit'
-  | 'losses'
-  | 'cash_register_id';
-
 export enum InvoiceStatus {
   Paid = 'paid',
   Unpaid = 'unpaid',
@@ -69,12 +51,16 @@ export interface InvoiceEntity {
   branch_id: string | null;
   employee_id: string | null;
   business_id: string | null;
+  cash_closing_id: string;
   profit: number;
+  profit_plus_taxes: number;
+  taxes_amount: number;
+  subtotal: number;
   losses: number;
   account_id: string;
 }
 
-export type InvoiceCreate = Pick<InvoiceEntity, Create>;
+export type InvoiceCreate = Omit<InvoiceEntity, 'mmid' | 'ref' | 'invoice_number' | 'issue_date'>;
 
 export type InvoiceDocument = Partial<Omit<InvoiceEntity, 'due_date' | 'profits' | 'ref'>>;
 

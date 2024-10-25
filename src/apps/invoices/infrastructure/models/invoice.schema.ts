@@ -59,7 +59,11 @@ const invoiceSchema = new Schema<Entity>(
     business_id: { type: String, default: null },
     employee_id: { type: String, default: null },
     cash_register_id: { type: String, required: true },
+    cash_closing_id: { type: String, required: true },
     profit: { type: Number, required: true },
+    profit_plus_taxes: { type: Number, required: true },
+    taxes_amount: { type: Number, required: true },
+    subtotal: { type: Number, required: true },
     losses: { type: Number, required: true },
   },
   {
