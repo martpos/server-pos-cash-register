@@ -65,9 +65,11 @@ const invoiceSchema = new Schema<Entity>(
     taxes_amount: { type: Number, required: true },
     subtotal: { type: Number, required: true },
     losses: { type: Number, required: true },
+    created_at: { type: Date, default: Date.now },
+    updated_at: { type: Date, default: Date.now },
   },
   {
-    timestamps: true,
+    timestamps: false,
     versionKey: false,
     toJSON: { virtuals: true, transform },
     toObject: { virtuals: true, transform },

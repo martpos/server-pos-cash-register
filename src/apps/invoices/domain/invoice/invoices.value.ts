@@ -34,6 +34,8 @@ export class InvoiceValue implements InvoiceEntity {
   profit_plus_taxes: number;
   taxes_amount: number;
   subtotal: number;
+  created_at: Date;
+  updated_at: Date;
 
   constructor(data: InvoiceCreate) {
     this.invoice_number = mid({ length: 22, charactersSet: 'numbers' });
@@ -60,5 +62,7 @@ export class InvoiceValue implements InvoiceEntity {
     this.customer = data.customer;
     this.billing_address = data.billing_address;
     this.discounts = data.discounts;
+    this.created_at = new Date();
+    this.updated_at = new Date();
   }
 }

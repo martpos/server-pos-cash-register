@@ -52,6 +52,8 @@ export interface InvoiceEntity {
   employee_id: string | null;
   business_id: string | null;
   cash_closing_id: string;
+  created_at: Date;
+  updated_at: Date;
   profit: number;
   profit_plus_taxes: number;
   taxes_amount: number;
