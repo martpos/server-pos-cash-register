@@ -7,6 +7,7 @@ import { VerifyJwtToken } from './middleware';
 import { api, helloworld, home, verifyAuth } from './routes';
 import swaggerUI from 'swagger-ui-express';
 import swaggerJsdoc from 'swagger-jsdoc';
+import '../types';
 
 const app = express();
 const specsSwagger = swaggerJsdoc(swaggerOptions);

@@ -9,6 +9,7 @@ declare global {
         email: string;
         status: 'verified' | 'pending';
         blocked: boolean;
+        token_jwt: string;
       };
     }
   }

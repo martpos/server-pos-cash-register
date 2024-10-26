@@ -11,6 +11,7 @@ import {
   ProductCreate,
 } from '../../domain';
 import { invoiceModel, productSoldModel } from '../models';
+import { decreaseProductsQuantityService } from '../../../../services';
 
 export class InvoiceMongo implements InvoiceRepository {
   async updateStatusInvoice(
@@ -137,8 +138,25 @@ export class InvoiceMongo implements InvoiceRepository {
           };
         });
 
-        // Send the decrease quantity products to the API inventory
-        console.log('decreaseQuantityProduct:', decreaseQuantityProduct);
+        const decreaseProductsQuantityWithRetry = async (): Promise<void> => {
+          let retries = 3;
+          for (let attempt = 1; attempt <= retries; attempt++) {
+            try {
+              await decreaseProductsQuantityService(decreaseQuantityProduct, {
+                language: options?.language,
+                response_type: 'code',
+              });
+              return;
+            } catch (error: any) {
+              if (attempt === retries) {
+                throw new Error(`Error while trying to decrease products quantity: ${error.message}`);
+              }
+              await new Promise((resolve) => setTimeout(resolve, 500));
+            }
+          }
+        };
+
+        await decreaseProductsQuantityWithRetry();
 
         await session.commitTransaction();
 
@@ -165,7 +183,7 @@ export class InvoiceMongo implements InvoiceRepository {
         };
 
         const invoiceCreated = options?.select
-          ? pickProperties(AllPropertiesInvoice, options.select)
+          ? pickProperties(AllPropertiesInvoice, options.select as any)
           : AllPropertiesInvoice;
 
         const response = formatResponseByType(options?.response_type, {

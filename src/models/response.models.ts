@@ -20,17 +20,24 @@ export interface Pagination<T = any> {
   limit?: number;
 }
 
-export interface OptionsResponse {
+export interface OptionsResponse<Select = string[]> {
   response_type?: ResponseType;
+  select?: Select;
+  translations?: any;
+  language?: string;
 }
 
-export interface OptionsPaginationResponse<Select = string[]> extends OptionsResponse {
-  select?: Select[];
+export interface ResponseDataDocument<T = any> extends ResponseData {
+  data?: {
+    document?: T;
+    [key: string]: any;
+  };
+}
+
+export interface OptionsPaginationResponse<Select = string[]> extends OptionsResponse<Select> {
   page?: number;
   limit?: number;
   sort?: string;
 }
 
-export interface OptionsDocumentResponse<Select = string[]> extends OptionsResponse {
-  select?: Select[];
-}
+export interface OptionsDocumentResponse<Select = string[]> extends OptionsResponse<Select> {}

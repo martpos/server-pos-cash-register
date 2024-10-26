@@ -3,4 +3,5 @@ export interface JwtPayload {
   email: string;
   status: 'verified' | 'pending';
   blocked: boolean;
+  token_jwt: string;
 }

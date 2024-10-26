@@ -1,8 +1,8 @@
 import jwt from 'jsonwebtoken';
 import { NextFunction, Request, Response } from 'express';
 import { config } from 'dotenv';
-import '../../types';
 import { JwtPayload } from '../types';
+import { axiosInstanceAuth } from '../services/axios-instance-auth';
 
 config();
 
@@ -36,7 +36,10 @@ export const VerifyJwtToken = (req: Request, res: Response, next: NextFunction) 
           email: jwtData.email,
           status: jwtData.status,
           blocked: jwtData.blocked,
+          token_jwt: token,
         };
+
+        axiosInstanceAuth.defaults.headers['Authorization'] = token;
 
         next();
       }
