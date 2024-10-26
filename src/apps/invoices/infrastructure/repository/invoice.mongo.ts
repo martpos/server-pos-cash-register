@@ -196,6 +196,7 @@ export class InvoiceMongo implements InvoiceRepository {
         return response;
       } catch (error) {
         await session.abortTransaction();
+        console.log(error);
         return {
           code: 500,
           message: 'Error creating invoice or products',
