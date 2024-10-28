@@ -1,12 +1,18 @@
 import cors from 'cors';
 import express, { json } from 'express';
+import mongoose from 'mongoose';
 import morgan from 'morgan';
 import '../types';
 import { cashClosingRoute, cashRegistersRoute, invoiceRoute } from './apps';
 import { corsConfig } from './config';
+import { defaultOptionsSchemaPlugin } from './libs';
 import { translations, VerifyJwtToken } from './middleware';
+import mongoosePaginate from 'mongoose-paginate-v2';
 
 const app = express();
+
+mongoose.plugin(defaultOptionsSchemaPlugin);
+mongoose.plugin(mongoosePaginate);
 
 app.use(morgan('dev'));
 app.use(cors(corsConfig));
