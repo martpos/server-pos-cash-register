@@ -13,6 +13,6 @@ const schema = new Schema<Entity>({
   updated_at: { type: Date, default: Date.now },
 });
 
-const cashRegisterModel = model<Entity, PaginateModel<Entity>>('cashRegister', schema);
+const cashRegisterModel = model<Entity, PaginateModel<EntityCashRegisters>>('cashRegister', schema);
 
 export { cashRegisterModel };

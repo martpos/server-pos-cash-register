@@ -17,7 +17,7 @@ export interface PaginateAndSearchOptions<T> {
   messages?: { notFound?: string; found?: string; error?: string };
 }
 
-export class PaginateAndSearchService<ModelType = any, ResponseType = any> {
+export class PaginateAndSearchMongo<ModelType = any, ResponseType = any> {
   private model: any;
 
   constructor(model: any) {

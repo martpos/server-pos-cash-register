@@ -7,7 +7,7 @@ interface DataResponse<Doc = any, Pag = any> {
 
 export interface ResponseData<Doc = any, Pag = any> {
   data?: DataResponse<Doc, Pag> | null;
-  code: number;
+  code?: number;
   message?: string;
   is_error?: boolean;
 }
