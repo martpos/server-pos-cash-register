@@ -69,7 +69,8 @@ export class ControllerCashRegisters {
       const translations = req.translations;
       const lang = req.lang;
       const query = req.query;
-      const { cash_register_id, inventory_id } = req.body;
+      const { cash_register_id } = req.params;
+      const { inventory_id } = req.body;
 
       const data = await this.use.assingInventoryCashRegister(
         auth.id,

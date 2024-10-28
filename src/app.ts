@@ -3,7 +3,12 @@ import express, { json } from 'express';
 import mongoose from 'mongoose';
 import morgan from 'morgan';
 import '../types';
-import { cashClosingRoute, cashRegistersRoute, invoiceRoute } from './apps';
+import {
+  cashClosingRoute,
+  cashRegistersRoute,
+  invoiceRoute,
+  routeCashRegisters,
+} from './apps';
 import { corsConfig } from './config';
 import { defaultOptionsSchemaPlugin } from './libs';
 import { translations, VerifyJwtToken } from './middleware';
@@ -19,6 +24,7 @@ app.use(cors(corsConfig));
 app.use(json());
 app.use(translations);
 
+app.use('/beta/api/v1/cash-registers', VerifyJwtToken, routeCashRegisters);
 app.use('/api/v1/cash-registers', VerifyJwtToken, cashRegistersRoute);
 app.use('/api/v1/cash-closings', VerifyJwtToken, cashClosingRoute);
 app.use('/api/v1/invoices', VerifyJwtToken, invoiceRoute);
