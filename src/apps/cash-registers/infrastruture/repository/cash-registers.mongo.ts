@@ -68,8 +68,8 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
   ): Promise<ResponseDataDocument<ResponseDocumentCashRegisters>> {
     const response_type = options.response_type || 'default';
     const select = Array.isArray(options?.select)
-      ? [...options.select, '-_id']
-      : ['-_id'];
+      ? [...options.select, ]
+      : [];
     const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
       responseFormatter(response_type, res);
 
@@ -117,8 +117,8 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
   ): Promise<ResponseDataDocument<ResponseDocumentCashRegisters>> {
     const response_type = options.response_type || 'default';
     const select = Array.isArray(options?.select)
-      ? [...options.select, '-_id']
-      : ['-_id'];
+      ? [...options.select,]
+      : [];
     const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
       responseFormatter(response_type, res);
 
@@ -253,8 +253,8 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
   ): Promise<any> {
     const response_type = options.response_type || 'default';
     const select = Array.isArray(options?.select)
-      ? [...options.select, '-_id']
-      : ['-_id', '-account_id'];
+      ? [...options.select,]
+      : [];
     const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
       responseFormatter(response_type, res);
 
@@ -301,8 +301,8 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
   ): Promise<ResponseDataDocument<ResponseDocumentCashRegisters>> {
     const response_type = options.response_type || 'default';
     const select = Array.isArray(options?.select)
-      ? [...options.select, '-_id']
-      : ['-_id'];
+      ? [...options.select, ]
+      : [];
     const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
       responseFormatter(response_type, res);
 
