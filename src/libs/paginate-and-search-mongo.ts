@@ -76,9 +76,7 @@ export class PaginateAndSearchMongo<ModelType = any, ResponseType = any> {
       page: options?.page ?? 1,
       limit: options?.limit ?? 10,
       sort: options?.sort ? { [options.sort]: -1 } : { created_at: -1 },
-      select: Array.isArray(options?.select)
-        ? [...options.select, 'account_id', '-_id']
-        : ['account_id', '-_id'],
+      select: Array.isArray(options?.select) ? [...options.select, '-_id'] : ['-_id'],
     };
 
     try {

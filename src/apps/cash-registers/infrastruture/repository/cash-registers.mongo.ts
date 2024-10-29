@@ -68,8 +68,8 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
   ): Promise<ResponseDataDocument<ResponseDocumentCashRegisters>> {
     const response_type = options.response_type || 'default';
     const select = Array.isArray(options?.select)
-      ? [...options.select, '-account_id', '-_id']
-      : ['-account_id', '-_id'];
+      ? [...options.select, '-_id']
+      : ['-_id'];
     const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
       responseFormatter(response_type, res);
 
@@ -117,8 +117,8 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
   ): Promise<ResponseDataDocument<ResponseDocumentCashRegisters>> {
     const response_type = options.response_type || 'default';
     const select = Array.isArray(options?.select)
-      ? [...options.select, '-account_id', '-_id']
-      : ['-account_id', '-_id'];
+      ? [...options.select, '-_id']
+      : ['-_id'];
     const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
       responseFormatter(response_type, res);
 
@@ -235,6 +235,7 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
         message: 'Cash register created',
       });
     } catch (error) {
+      console.log(error);
       return rf({
         code: 500,
         data: undefined,
@@ -252,7 +253,7 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
   ): Promise<any> {
     const response_type = options.response_type || 'default';
     const select = Array.isArray(options?.select)
-      ? [...options.select, '-account_id', '-_id']
+      ? [...options.select, '-_id']
       : ['-_id', '-account_id'];
     const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
       responseFormatter(response_type, res);
@@ -300,8 +301,8 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
   ): Promise<ResponseDataDocument<ResponseDocumentCashRegisters>> {
     const response_type = options.response_type || 'default';
     const select = Array.isArray(options?.select)
-      ? [...options.select, '-account_id', '-_id']
-      : ['-account_id', '-_id'];
+      ? [...options.select, '-_id']
+      : ['-_id'];
     const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
       responseFormatter(response_type, res);
 

@@ -19,7 +19,7 @@ schema.plugin(defaultOptionsSchemaPlugin);
 schema.plugin(mongoosePaginate);
 
 const cashRegisterModel = model<Entity, PaginateModel<EntityCashRegisters>>(
-  'cashRegister',
+  'cash_register',
   schema,
 );
 

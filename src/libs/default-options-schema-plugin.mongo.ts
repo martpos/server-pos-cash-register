@@ -3,6 +3,8 @@ import { Schema } from 'mongoose';
 const transform = (_doc: any, ret: any) => {
   delete ret._id;
   delete ret.id;
+  delete ret.account_id;
+  delete ret.ref;
   return ret;
 };
 

@@ -26,8 +26,8 @@ export class FindDocumentMongo<ModelType = any, ResponseType = any> {
   }: OptionsFindDocument<ModelType>): Promise<ResponseDataDocument<ResponseType>> {
     const response_type = options.response_type || 'default';
     const select = Array.isArray(options?.select)
-      ? [...options.select, '-account_id', '-_id']
-      : ['-account_id', '-_id'];
+      ? [...options.select, '-_id']
+      : ['-_id'];
     const rf = (res: ResponseDataDocument<ResponseType>) =>
       responseFormatter(response_type, res);
 
