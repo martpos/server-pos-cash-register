@@ -1,5 +1,7 @@
 import { Document, PaginateModel, Schema, model } from 'mongoose';
 import { EntityCashRegisters } from '../../domain';
+import { defaultOptionsSchemaPlugin } from '../../../../libs';
+import mongoosePaginate from 'mongoose-paginate-v2';
 
 interface Entity extends Document, EntityCashRegisters {}
 
@@ -13,6 +15,12 @@ const schema = new Schema<Entity>({
   updated_at: { type: Date, default: Date.now },
 });
 
-const cashRegisterModel = model<Entity, PaginateModel<EntityCashRegisters>>('cashRegister', schema);
+schema.plugin(defaultOptionsSchemaPlugin);
+schema.plugin(mongoosePaginate);
+
+const cashRegisterModel = model<Entity, PaginateModel<EntityCashRegisters>>(
+  'cashRegister',
+  schema,
+);
 
 export { cashRegisterModel };

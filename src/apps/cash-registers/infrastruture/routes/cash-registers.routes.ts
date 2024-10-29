@@ -29,8 +29,8 @@ route.put(
   schemaValidatorZod(updateCashRegistersZod),
   updateCashRegisters,
 );
-route.delete('/remove-inventory/:cash_register_id', removeAssingInventoryCashRegister);
-route.delete('/remove-inventory-from-all', removeAssingInventoryFromAllCashRegisters);
+route.delete('/assign-inventory/:cash_register_id', removeAssingInventoryCashRegister);
+route.delete('/assign-inventory-from-all', removeAssingInventoryFromAllCashRegisters);
 route.delete('/:cash_register_id', deleteCashRegisters);
 
 export { route as routeCashRegisters };

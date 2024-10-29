@@ -1,5 +1,8 @@
 import { FilterQuery, PaginateOptions } from 'mongoose';
-import { OptionsPaginationResponse, ResponseDataPagination } from '../models/api-response.models';
+import {
+  OptionsPaginationResponse,
+  ResponseDataPagination,
+} from '../models/api-response.models';
 import { responseFormatter } from '../utilities';
 
 export type SearchField<T> = {
@@ -24,7 +27,9 @@ export class PaginateAndSearchMongo<ModelType = any, ResponseType = any> {
     this.model = model;
   }
 
-  private buildSearchFilters(searchFields: SearchField<ModelType>[]): FilterQuery<ModelType>[] {
+  private buildSearchFilters(
+    searchFields: SearchField<ModelType>[],
+  ): FilterQuery<ModelType>[] {
     return searchFields.map(({ field, operator, value, from, to }) => {
       if (operator) {
         switch (operator) {
@@ -58,7 +63,8 @@ export class PaginateAndSearchMongo<ModelType = any, ResponseType = any> {
     },
   }: PaginateAndSearchOptions<ModelType>): Promise<ResponseDataPagination<ResponseType>> {
     const response_type = options.response_type || 'default';
-    const rf = (res: ResponseDataPagination<ResponseType>) => responseFormatter(response_type, res);
+    const rf = (res: ResponseDataPagination<ResponseType>) =>
+      responseFormatter(response_type, res);
     const isSearch = Boolean(options.search);
 
     const queryOptions: FilterQuery<ModelType> = {
@@ -70,7 +76,9 @@ export class PaginateAndSearchMongo<ModelType = any, ResponseType = any> {
       page: options?.page ?? 1,
       limit: options?.limit ?? 10,
       sort: options?.sort ? { [options.sort]: -1 } : { created_at: -1 },
-      select: Array.isArray(options?.select) ? [...options.select, '-_id'] : ['-_id'],
+      select: Array.isArray(options?.select)
+        ? [...options.select, 'account_id', '-_id']
+        : ['account_id', '-_id'],
     };
 
     try {
@@ -96,8 +104,8 @@ export class PaginateAndSearchMongo<ModelType = any, ResponseType = any> {
             total_items: result.totalDocs,
             limit: result.limit,
             docs: result.docs,
-            canNextPage: result.hasNextPage,
-            canPrevPage: result.hasPrevPage,
+            can_next_page: result.hasNextPage,
+            can_prev_page: result.hasPrevPage,
           },
         },
       });

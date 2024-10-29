@@ -18,11 +18,14 @@ import {
 import { cashRegisterModel } from '../models';
 
 export class MongoCashRegisters implements RepositoryCashRegisters {
-  private paginationAndSearch = new PaginateAndSearchMongo<EntityCashRegisters, ResponsePaginateDocumentCashRegisters>(
-    cashRegisterModel,
-  ).paginateAndSearch;
-  private findDocument = new FindDocumentMongo<EntityCashRegisters, ResponseDocumentCashRegisters>(cashRegisterModel)
-    .findDocument;
+  private paginationAndSearch = new PaginateAndSearchMongo<
+    EntityCashRegisters,
+    ResponsePaginateDocumentCashRegisters
+  >(cashRegisterModel).paginateAndSearch;
+  private findDocument = new FindDocumentMongo<
+    EntityCashRegisters,
+    ResponseDocumentCashRegisters
+  >(cashRegisterModel).findDocument;
   private model = cashRegisterModel;
 
   async getCashRegisters(
@@ -64,8 +67,11 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
     options: OptionsDocumentResponse,
   ): Promise<ResponseDataDocument<ResponseDocumentCashRegisters>> {
     const response_type = options.response_type || 'default';
-    const select = Array.isArray(options?.select) ? [...options.select, '-_id'] : ['-_id'];
-    const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) => responseFormatter(response_type, res);
+    const select = Array.isArray(options?.select)
+      ? [...options.select, '-account_id', '-_id']
+      : ['-account_id', '-_id'];
+    const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
+      responseFormatter(response_type, res);
 
     try {
       const cashRegister = await this.model
@@ -110,8 +116,11 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
     options: OptionsDocumentResponse,
   ): Promise<ResponseDataDocument<ResponseDocumentCashRegisters>> {
     const response_type = options.response_type || 'default';
-    const select = Array.isArray(options?.select) ? [...options.select, '-_id'] : ['-_id'];
-    const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) => responseFormatter(response_type, res);
+    const select = Array.isArray(options?.select)
+      ? [...options.select, '-account_id', '-_id']
+      : ['-account_id', '-_id'];
+    const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
+      responseFormatter(response_type, res);
 
     try {
       const cashRegister = await this.model
@@ -155,13 +164,13 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
     options: OptionsDocumentResponse,
   ): Promise<ResponseDataDocument<ResponseDocumentUpdatedManyCashRegisters>> {
     const response_type = options.response_type || 'default';
-    const select = Array.isArray(options?.select) ? [...options.select, '-_id'] : ['-_id'];
+    const select = Array.isArray(options?.select) ? [...options.select] : [];
     const rf = (res: ResponseDataDocument<ResponseDocumentUpdatedManyCashRegisters>) =>
       responseFormatter(response_type, res);
 
     try {
       const cashRegister = await this.model
-        .updateMany({ account_id }, { $pull: { inventories: inventory_id } }, { new: true })
+        .updateMany({ account_id }, { $pull: { inventories: inventory_id } })
         .select(select);
 
       if (!cashRegister) {
@@ -175,7 +184,7 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
 
       return rf({
         code: 200,
-        message: 'Inventory updated successfully',
+        message: 'Inventory removed successfully',
         is_error: false,
         data: {
           document: {
@@ -189,7 +198,7 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
     } catch (error) {
       return rf({
         code: 500,
-        message: 'Unable to update inventory',
+        message: 'Unable to removed inventory',
         is_error: true,
         data: undefined,
       });
@@ -201,7 +210,8 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
     options: OptionsDocumentResponse,
   ): Promise<ResponseDataDocument<ResponseDocumentCashRegisters>> {
     const response_type = options.response_type || 'default';
-    const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) => responseFormatter(response_type, res);
+    const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
+      responseFormatter(response_type, res);
     try {
       const cashRegisterCreated = await this.model.create(cash_register_data);
 
@@ -214,7 +224,9 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
         updated_at: cashRegisterCreated.updated_at,
       };
 
-      const propeties = options?.select ? pickKeys(allPropertiesSelect, options.select as any) : allPropertiesSelect;
+      const propeties = options?.select
+        ? pickKeys(allPropertiesSelect, options.select as any)
+        : allPropertiesSelect;
 
       return rf({
         code: 201,
@@ -239,8 +251,11 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
     options: OptionsDocumentResponse,
   ): Promise<any> {
     const response_type = options.response_type || 'default';
-    const select = Array.isArray(options?.select) ? [...options.select, '-_id'] : ['-_id'];
-    const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) => responseFormatter(response_type, res);
+    const select = Array.isArray(options?.select)
+      ? [...options.select, '-account_id', '-_id']
+      : ['-_id', '-account_id'];
+    const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
+      responseFormatter(response_type, res);
 
     try {
       const cashRegister = await this.model
@@ -284,8 +299,11 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
     options: OptionsDocumentResponse,
   ): Promise<ResponseDataDocument<ResponseDocumentCashRegisters>> {
     const response_type = options.response_type || 'default';
-    const select = Array.isArray(options?.select) ? [...options.select, '-_id'] : ['-_id'];
-    const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) => responseFormatter(response_type, res);
+    const select = Array.isArray(options?.select)
+      ? [...options.select, '-account_id', '-_id']
+      : ['-account_id', '-_id'];
+    const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
+      responseFormatter(response_type, res);
 
     try {
       const cashRegister = await this.model
