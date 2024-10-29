@@ -7,7 +7,7 @@ interface DataResponse<Doc = any, Pag = any> {
 
 export interface ResponseData<Doc = any, Pag = any> {
   data?: DataResponse<Doc, Pag> | null;
-  code?: number;
+  code: number;
   message?: string;
   is_error?: boolean;
 }
@@ -34,10 +34,12 @@ export interface ResponseDataDocument<T = any> extends ResponseData {
   };
 }
 
-export interface OptionsPaginationResponse<Select = string[]> extends OptionsResponse<Select> {
+export interface OptionsPaginationResponse<Select = string[]>
+  extends OptionsResponse<Select> {
   page?: number;
   limit?: number;
   sort?: string;
 }
 
-export interface OptionsDocumentResponse<Select = string[]> extends OptionsResponse<Select> {}
+export interface OptionsDocumentResponse<Select = string[]>
+  extends OptionsResponse<Select> {}

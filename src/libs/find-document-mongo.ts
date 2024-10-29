@@ -1,6 +1,8 @@
 import { FilterQuery } from 'mongoose';
-import { OptionsDocumentResponse } from '../models/api-response.models';
-import { ResponseDataDocument } from '../models';
+import {
+  OptionsDocumentResponse,
+  ResponseDataDocument,
+} from '../models/api-response.models';
 import { responseFormatter } from '../utilities';
 
 interface OptionsFindDocument<T> {
@@ -22,8 +24,11 @@ export class FindDocumentMongo<ModelType = any, ResponseType = any> {
     messages,
   }: OptionsFindDocument<ModelType>): Promise<ResponseDataDocument<ResponseType>> {
     const response_type = options.response_type || 'default';
-    const select = Array.isArray(options?.select) ? [...options.select, '-_id'] : ['-_id'];
-    const rf = (res: ResponseDataDocument<ResponseType>) => responseFormatter(response_type, res);
+    const select = Array.isArray(options?.select)
+      ? [...options.select, '-_id']
+      : ['-_id'];
+    const rf = (res: ResponseDataDocument<ResponseType>) =>
+      responseFormatter(response_type, res);
 
     try {
       const document = await this.model.findOne(filters).select(select);
