@@ -1,13 +1,15 @@
 import { FilterQuery } from 'mongoose';
-import {
-  OptionsDocumentResponse,
-  ResponseDataDocument,
-} from '../models/api-response.models';
+import { OptionsDocumentResponse, ResponseDataDocument } from '../models/api-response.models';
 import { responseFormatter } from '../utilities';
 
+interface SortType<T> {
+  field: keyof T;
+  order?: 'asc' | 'desc';
+}
 interface OptionsFindDocument<T> {
   options: OptionsDocumentResponse;
   filters?: FilterQuery<T>;
+  sort?: SortType<T> | undefined;
   messages?: { notFound?: string; found?: string; error?: string };
   defaultSelects?: string[];
 }
@@ -23,14 +25,17 @@ export class FindDocumentMongo<ModelType = any, ResponseType = any> {
     options,
     filters,
     messages,
+    sort,
   }: OptionsFindDocument<ModelType>): Promise<ResponseDataDocument<ResponseType>> {
     const response_type = options.response_type || 'default';
     const select = Array.isArray(options?.select) ? [...options.select] : [];
-    const rf = (res: ResponseDataDocument<ResponseType>) =>
-      responseFormatter(response_type, res);
+    const rf = (res: ResponseDataDocument<ResponseType>) => responseFormatter(response_type, res);
 
     try {
-      const document = await this.model.findOne(filters).select(select);
+      const document = await this.model
+        .findOne(filters)
+        .select(select)
+        .sort(sort ? `${sort.order === 'desc' ? '-' : ''}${sort.field.toString()}` : sort);
 
       if (!document) {
         return rf({
