@@ -1,25 +1,30 @@
 import { Router } from 'express';
-import { CashClosingMongo as Repository } from '../repository';
-import { CashClosingController as Controller } from '../controllers';
-import { CashClosingUseCases as UseCases } from '../../app';
+import { UseCasesCashClosing as UseCases } from '../../app';
+import { ControllersCashClosing as Controllers } from '../controllers';
+import { MongoCashClosings as Repository } from '../repository';
+import { schemaValidatorZod } from '../../../../middleware';
+import { OperationCloseCashSchema, OperationOpenCashSchema } from '../zod';
 
-export const cashClosingRoute = Router();
-const CashClosingRepo = new Repository();
-const CashClosingUseCases = new UseCases(CashClosingRepo);
+const repository = new Repository();
+const useCases = new UseCases(repository);
 const {
-  getAccountCashClosings,
-  getCashClosingsByRegister,
-  getCashClosingById,
+  closeCashRegister,
+  getCashClosingByID,
+  getCashClosingsByCashRegisterID,
+  getCurrentCashClosingByCashRegisterID,
   openCashRegister,
-  closeCashClosing,
-  getOpenCashRegister,
-} = new Controller(CashClosingUseCases);
+} = new Controllers(useCases);
 
-const route = cashClosingRoute;
+const route = Router();
 
-route.get('/byAccount', getAccountCashClosings);
-route.get('/byRegister/:cash_register_m_id', getCashClosingsByRegister);
-route.get('/byId/:cash_closing_m_id', getCashClosingById);
-route.get('/openCashRegister/:cash_register_m_id', getOpenCashRegister);
-route.post('/open', openCashRegister);
-route.put('/close/:cash_register_m_id', closeCashClosing);
+route.post('/open', schemaValidatorZod(OperationOpenCashSchema), openCashRegister);
+route.post(
+  '/close/:cash_register_id',
+  schemaValidatorZod(OperationCloseCashSchema),
+  closeCashRegister,
+);
+route.get('/current/:cash_register_id', getCurrentCashClosingByCashRegisterID);
+route.get('/all/:cash_register_id', getCashClosingsByCashRegisterID);
+route.get('/:cash_closing_id', getCashClosingByID);
+
+export { route as routeCashClosing };

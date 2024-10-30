@@ -1,11 +1,39 @@
-import { ResponseData } from '../../../models';
-import { CashClosingRes, CashClosingCreate } from './cash-closing.entity';
+import {
+  ResponseDataPagination,
+  OptionsPaginationResponse,
+  ResponseDataDocument,
+  OptionsDocumentResponse,
+} from '../../../models/api-response.models';
+import {
+  OperationOpenCash,
+  ResponseDocumentCashClosing,
+  ResponsePaginateDocumentCashClosing,
+} from './cash-closing.entity';
 
-export interface CashClosingRepository {
-  getAccountCashClosings(created_by: string): Promise<ResponseData<any, CashClosingRes>>;
-  getCashClosingsByRegister(created_by: string, cash_register_m_id: string): Promise<ResponseData<any, CashClosingRes>>;
-  openCashRegister(cash_closing: CashClosingCreate): Promise<ResponseData<CashClosingRes>>;
-  getCashClosingById(created_by: string, cash_closing_m_id: string): Promise<ResponseData<CashClosingRes>>;
-  closeCashClosing(created_by: string, cash_register_m_id: string): Promise<ResponseData<CashClosingRes>>;
-  getOpenCashRegister(created_by: string, cash_register_m_id: string): Promise<ResponseData<CashClosingRes>>;
+export interface RepositoryCashClosings {
+  getCashClosingsByCashRegisterID(
+    account_id: string,
+    cash_register_id: string,
+    options: OptionsPaginationResponse,
+  ): Promise<ResponseDataPagination<ResponsePaginateDocumentCashClosing>>;
+  getCashClosingByID(
+    account_id: string,
+    cash_closing_id: string,
+    options: OptionsDocumentResponse,
+  ): Promise<ResponseDataDocument<ResponseDocumentCashClosing>>;
+  getCurrentCashClosingByCashRegisterID(
+    account_id: string,
+    cash_register_id: string,
+    options: OptionsDocumentResponse,
+  ): Promise<ResponseDataDocument<ResponseDocumentCashClosing>>;
+  openCashRegister(
+    cash_closing_data: OperationOpenCash,
+    options: OptionsDocumentResponse,
+  ): Promise<ResponseDataDocument<ResponseDocumentCashClosing>>;
+  closeCashRegister(
+    account_id: string,
+    cash_register_id: string,
+    final_cash: number,
+    options: OptionsDocumentResponse,
+  ): Promise<ResponseDataDocument<ResponseDocumentCashClosing>>;
 }

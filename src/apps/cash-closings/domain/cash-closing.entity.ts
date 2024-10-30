@@ -1,15 +1,28 @@
-export interface CashClosingEntity {
-  ref: string;
-  cash_register_m_id: string;
-  created_by: string;
-  uuid: string;
-  m_id: string;
-  is_open: boolean;
+//Definitios
+export interface EntityCashClosing {
+  mmid: string;
+  closure_status: boolean;
+  initial_cash: number;
+  final_cash: number;
+  cash_register_id: string;
+  account_id: string;
+  branch_id: string | null;
+  employee_id: string | null;
   opened_at: Date;
-  closed_at: Date | undefined;
-  total_products_sold: number;
-  money_generated: number;
+  closed_at: Date | null;
 }
 
-export type CashClosingRes = Partial<Omit<CashClosingEntity, 'ref' | 'cash_register_m_id' | 'created_by'>>;
-export type CashClosingCreate = Pick<CashClosingEntity, 'cash_register_m_id' | 'created_by'>;
+//Operations
+type PropertiesOpen =
+  | 'initial_cash'
+  | 'cash_register_id'
+  | 'branch_id'
+  | 'employee_id'
+  | 'account_id';
+export type OperationOpenCash = Pick<EntityCashClosing, PropertiesOpen>;
+
+//Responses
+export type ResponseDocumentCashClosing = Omit<EntityCashClosing, 'account_id'>;
+
+type PropertiesDocument = PropertiesOpen;
+export type ResponsePaginateDocumentCashClosing = Omit<EntityCashClosing, PropertiesDocument>;
