@@ -8,8 +8,8 @@ import {
   RepositoryCashClosings,
   ResponsePaginateDocumentCashClosing,
   ResponseDocumentCashClosing,
-  EntityCashClosing,
   ValueCashClosing,
+  OperationOpenCash,
 } from '../domain';
 
 export class UseCasesCashClosing {
@@ -18,7 +18,7 @@ export class UseCasesCashClosing {
   public getCashClosingsByCashRegisterID = async (
     account_id: string,
     cash_register_id: string,
-    options?: OptionsPaginationResponse,
+    options: OptionsPaginationResponse,
   ): Promise<ResponseDataPagination<ResponsePaginateDocumentCashClosing>> => {
     return await this.repository.getCashClosingsByCashRegisterID(
       account_id,
@@ -30,7 +30,7 @@ export class UseCasesCashClosing {
   public getCashClosingByID = async (
     account_id: string,
     cash_closing_id: string,
-    options?: OptionsDocumentResponse,
+    options: OptionsDocumentResponse,
   ): Promise<ResponseDataDocument<ResponseDocumentCashClosing>> => {
     return await this.repository.getCashClosingByID(account_id, cash_closing_id, options);
   };
@@ -38,7 +38,7 @@ export class UseCasesCashClosing {
   public getCurrentCashClosingByCashRegisterID = async (
     account_id: string,
     cash_register_id: string,
-    options?: OptionsDocumentResponse,
+    options: OptionsDocumentResponse,
   ): Promise<ResponseDataDocument<ResponseDocumentCashClosing>> => {
     return await this.repository.getCurrentCashClosingByCashRegisterID(
       account_id,
@@ -48,8 +48,8 @@ export class UseCasesCashClosing {
   };
 
   public openCashRegister = async (
-    cash_closing_data: EntityCashClosing,
-    options?: OptionsDocumentResponse,
+    cash_closing_data: OperationOpenCash,
+    options: OptionsDocumentResponse,
   ): Promise<ResponseDataDocument<ResponseDocumentCashClosing>> => {
     const value = new ValueCashClosing(cash_closing_data);
     return await this.repository.openCashRegister(value, options);
@@ -59,7 +59,7 @@ export class UseCasesCashClosing {
     account_id: string,
     cash_register_id: string,
     final_cash: number,
-    options?: OptionsDocumentResponse,
+    options: OptionsDocumentResponse,
   ): Promise<ResponseDataDocument<ResponseDocumentCashClosing>> => {
     return await this.repository.closeCashRegister(
       account_id,

@@ -92,7 +92,7 @@ export class MongoCashClosings implements RepositoryCashClosings {
     try {
       const verifyIsOpenCashRegister = await this.model.findOne({
         account_id: cash_closing_data.account_id,
-        mmid: cash_closing_data.cash_register_id,
+        cash_register_id: cash_closing_data.cash_register_id,
         closure_status: true,
       });
 
@@ -149,14 +149,19 @@ export class MongoCashClosings implements RepositoryCashClosings {
     const rf = (res: ResponseDataDocument<ResponseDocumentCashClosing>) =>
       responseFormatter(response_type, res);
     try {
-      const cashClosingClosed = await this.model.findOneAndUpdate(
-        { account_id, mmid: cash_register_id, closure_status: true },
-        {
-          final_cash,
-          closed_at: new Date(),
-          closure_status: false,
-        },
-      );
+      const cashClosingClosed = await this.model
+        .findOneAndUpdate(
+          { account_id, cash_register_id: cash_register_id, closure_status: true },
+          {
+            final_cash,
+            closed_at: new Date(),
+            closure_status: false,
+          },
+          {
+            new: true,
+          },
+        )
+        .sort('-opened_at');
 
       if (!cashClosingClosed) {
         return rf({
