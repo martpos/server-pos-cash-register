@@ -12,7 +12,6 @@ import { mid } from '@mart-dev/id';
 export class InvoiceValue implements InvoiceEntity {
   invoice_number: string;
   issue_date: Date;
-  ref: string;
   total_money: number;
   money_received: number;
   change_given: number;
@@ -40,7 +39,6 @@ export class InvoiceValue implements InvoiceEntity {
   constructor(data: InvoiceCreate) {
     this.invoice_number = mid({ length: 22, charactersSet: 'numbers' });
     this.issue_date = new Date();
-    this.ref = mid({ prefix: 'ref_', length: 32 });
     this.total_money = data.total_money;
     this.cash_register_id = data.cash_register_id;
     this.cash_closing_id = data.cash_closing_id;
@@ -57,7 +55,7 @@ export class InvoiceValue implements InvoiceEntity {
     this.total_items = data.total_items;
     this.employee_id = data.employee_id || null;
     this.invoice_status = data.invoice_status;
-    this.mmid = mid({ prefix: 'inv_', length: 32 });
+    this.mmid = mid({ prefix: 'inv-', length: 32 });
     this.account_id = data.account_id;
     this.customer = data.customer;
     this.billing_address = data.billing_address;

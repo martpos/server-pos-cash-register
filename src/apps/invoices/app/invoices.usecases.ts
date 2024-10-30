@@ -15,15 +15,19 @@ export class InvoiceUseCases {
   public getInvoicesByCashRegister = async (
     account_id: string,
     cash_register_id: string,
-    options?: OptionsPaginationResponse<InvoiceParamsSelect>,
+    options: OptionsPaginationResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<any, InvoicePagination>> => {
-    const invoices = await this.use.getInvoicesByCashRegister(account_id, cash_register_id, options);
+    const invoices = await this.use.getInvoicesByCashRegister(
+      account_id,
+      cash_register_id,
+      options,
+    );
     return invoices;
   };
 
   public getInvoicesByAccount = async (
     account_id: string,
-    options?: OptionsPaginationResponse<InvoiceParamsSelect>,
+    options: OptionsPaginationResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<any, InvoicePagination>> => {
     const invoices = await this.use.getInvoicesByAccount(account_id, options);
     return invoices;
@@ -32,7 +36,7 @@ export class InvoiceUseCases {
   public getInvoiceById = async (
     account_id: string,
     invoice_id: string,
-    options?: OptionsDocumentResponse<InvoiceParamsSelect>,
+    options: OptionsDocumentResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<InvoiceDocument>> => {
     const invoice = await this.use.getInvoiceById(account_id, invoice_id, options);
     return invoice;
@@ -42,7 +46,7 @@ export class InvoiceUseCases {
     account_id: string,
     invoice_id: string,
     status: 'unpaid' | 'canceled',
-    options?: OptionsDocumentResponse<InvoiceParamsSelect>,
+    options: OptionsDocumentResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<InvoiceDocument>> => {
     const invoice = await this.use.updateStatusInvoice(account_id, invoice_id, status, options);
     return invoice;
@@ -51,7 +55,7 @@ export class InvoiceUseCases {
   public createInvoice = async (
     invoice: InvoiceCreate,
     products: ProductCreate[],
-    options?: OptionsDocumentResponse<InvoiceParamsSelect>,
+    options: OptionsDocumentResponse<InvoiceParamsSelect>,
   ): Promise<ResponseData<InvoiceDocument>> => {
     const value = new InvoiceValue(invoice);
     const newInvoice = await this.use.createInvoice(value, products, options);

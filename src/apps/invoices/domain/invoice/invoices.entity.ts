@@ -1,4 +1,10 @@
-type Pagination = 'total_items' | 'total_money' | 'invoice_number' | 'mmid' | 'invoice_status' | 'issue_date';
+type Pagination =
+  | 'total_items'
+  | 'total_money'
+  | 'invoice_number'
+  | 'mmid'
+  | 'invoice_status'
+  | 'issue_date';
 
 export enum InvoiceStatus {
   Paid = 'paid',
@@ -35,7 +41,6 @@ export interface Customer {
 
 export interface InvoiceEntity {
   mmid: string;
-  ref: string;
   invoice_number: string;
   issue_date: Date;
   total_money: number;

@@ -1,5 +1,9 @@
 import mongoose from 'mongoose';
-import { OptionsDocumentResponse, OptionsPaginationResponse, ResponseData } from '../../../../models';
+import {
+  OptionsDocumentResponse,
+  OptionsPaginationResponse,
+  ResponseData,
+} from '../../../../models';
 import { calculateInvoice, formatResponseByType, pickProperties } from '../../../../utils';
 import {
   DecreaseQuantityProduct,
@@ -23,7 +27,11 @@ export class InvoiceMongo implements InvoiceRepository {
     const select = [...(options?.select ?? []), '-_id'];
 
     const invoice = await invoiceModel
-      .findOneAndUpdate({ account_id, mmid: invoice_id }, { invoice_status: status }, { new: true })
+      .findOneAndUpdate(
+        { account_id, mmid: invoice_id },
+        { invoice_status: status, updated_at: new Date() },
+        { new: true },
+      )
       .select(select);
 
     if (!invoice) {
@@ -127,7 +135,10 @@ export class InvoiceMongo implements InvoiceRepository {
       try {
         const newInvoice = await invoiceModel.create([invoiceCalculated], { session });
 
-        const productsSoldData = products.map((product) => ({ ...product, invoice_id: newInvoice[0].mmid }));
+        const productsSoldData = products.map((product) => ({
+          ...product,
+          invoice_id: newInvoice[0].mmid,
+        }));
 
         await productSoldModel.insertMany(productsSoldData, { session, ordered: false });
 
@@ -149,7 +160,9 @@ export class InvoiceMongo implements InvoiceRepository {
               return;
             } catch (error: any) {
               if (attempt === retries) {
-                throw new Error(`Error while trying to decrease products quantity: ${error.message}`);
+                throw new Error(
+                  `Error while trying to decrease products quantity: ${error.message}`,
+                );
               }
               await new Promise((resolve) => setTimeout(resolve, 500));
             }
