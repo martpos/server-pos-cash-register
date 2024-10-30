@@ -1,11 +1,3 @@
-type Pagination =
-  | 'total_items'
-  | 'total_money'
-  | 'invoice_number'
-  | 'mmid'
-  | 'invoice_status'
-  | 'issue_date';
-
 export enum InvoiceStatus {
   Paid = 'paid',
   Unpaid = 'unpaid',
@@ -67,16 +59,25 @@ export interface InvoiceEntity {
   account_id: string;
 }
 
-export type InvoiceCreate = Omit<InvoiceEntity, 'mmid' | 'ref' | 'invoice_number' | 'issue_date'>;
+//Operations
+export type OperationCreateInvoice = Omit<InvoiceEntity, 'mmid' | 'invoice_number' | 'issue_date'>;
 
-export type InvoiceDocument = Partial<Omit<InvoiceEntity, 'due_date' | 'profits' | 'ref'>>;
+//Response
+type Pagination =
+  | 'total_items'
+  | 'total_money'
+  | 'invoice_number'
+  | 'mmid'
+  | 'invoice_status'
+  | 'issue_date';
+export type ResponseDocumenInvoice = Omit<InvoiceEntity, 'due_date' | 'profits'>;
+export type ResponsePaginationDocumentInvoice = Pick<InvoiceEntity, Pagination>;
 
+export type InvoiceCreate = Omit<InvoiceEntity, 'mmid' | 'invoice_number' | 'issue_date'>;
+export type InvoiceDocument = Omit<InvoiceEntity, 'due_date' | 'profits'>;
 export type InvoicePagination = Pick<InvoiceEntity, Pagination>;
-
 export type InvoiceParamsSort = 'issue_date' | 'created_at' | 'updated_at';
-
 export type InvoiceParamsExpand = 'products';
-
 export type InvoiceParamsSelect =
   | 'total_money'
   | 'money_received'

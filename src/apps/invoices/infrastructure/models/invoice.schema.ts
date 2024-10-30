@@ -63,9 +63,9 @@ const schema = new Schema<Entity>({
   updated_at: { type: Date, default: Date.now },
 });
 
-schema.plugin(defaultOptionsSchemaPlugin);
 schema.plugin(mongoosePaginate);
+schema.plugin(defaultOptionsSchemaPlugin);
 
-const invoiceModel = model<Entity, PaginateModel<InvoiceEntity>>('invoice', schema);
+const invoiceModel = model<Entity, PaginateModel<InvoiceEntity>>('invoices', schema);
 
 export { invoiceModel };

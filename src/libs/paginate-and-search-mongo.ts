@@ -1,8 +1,5 @@
 import { FilterQuery, PaginateOptions } from 'mongoose';
-import {
-  OptionsPaginationResponse,
-  ResponseDataPagination,
-} from '../models/api-response.models';
+import { OptionsPaginationResponse, ResponseDataPagination } from '../models/api-response.models';
 import { responseFormatter } from '../utilities';
 
 export type SearchField<T> = {
@@ -27,9 +24,7 @@ export class PaginateAndSearchMongo<ModelType = any, ResponseType = any> {
     this.model = model;
   }
 
-  private buildSearchFilters(
-    searchFields: SearchField<ModelType>[],
-  ): FilterQuery<ModelType>[] {
+  private buildSearchFilters(searchFields: SearchField<ModelType>[]): FilterQuery<ModelType>[] {
     return searchFields.map(({ field, operator, value, from, to }) => {
       if (operator) {
         switch (operator) {
@@ -63,8 +58,7 @@ export class PaginateAndSearchMongo<ModelType = any, ResponseType = any> {
     },
   }: PaginateAndSearchOptions<ModelType>): Promise<ResponseDataPagination<ResponseType>> {
     const response_type = options.response_type || 'default';
-    const rf = (res: ResponseDataPagination<ResponseType>) =>
-      responseFormatter(response_type, res);
+    const rf = (res: ResponseDataPagination<ResponseType>) => responseFormatter(response_type, res);
     const isSearch = Boolean(options.search);
 
     const queryOptions: FilterQuery<ModelType> = {
@@ -108,7 +102,7 @@ export class PaginateAndSearchMongo<ModelType = any, ResponseType = any> {
         },
       });
     } catch (error: any) {
-      console.log(error);
+      console.log({ error });
       return rf({
         code: 500,
         is_error: true,

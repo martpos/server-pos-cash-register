@@ -14,7 +14,7 @@ app.use(json());
 app.use(translations);
 
 app.use('/api/v1/cash-registers', VerifyJwtToken, routeCashRegisters);
-app.use('/api/v1/cash-closings/refactor', VerifyJwtToken, routeCashClosing);
+app.use('/api/v1/cash-closings', VerifyJwtToken, routeCashClosing);
 app.use('/api/v1/invoices', VerifyJwtToken, invoiceRoute);
 
 export { app };

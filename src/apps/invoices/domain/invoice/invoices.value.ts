@@ -37,7 +37,7 @@ export class InvoiceValue implements InvoiceEntity {
   updated_at: Date;
 
   constructor(data: InvoiceCreate) {
-    this.invoice_number = mid({ length: 22, charactersSet: 'numbers' });
+    this.invoice_number = mid({ length: 15, charactersSet: 'numbers' });
     this.issue_date = new Date();
     this.total_money = data.total_money;
     this.cash_register_id = data.cash_register_id;

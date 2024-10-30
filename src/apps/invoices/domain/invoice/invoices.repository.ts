@@ -1,40 +1,40 @@
 import {
   OptionsDocumentResponse,
   OptionsPaginationResponse,
-  ResponseData,
-} from '../../../../models';
+  ResponseDataDocument,
+  ResponseDataPagination,
+} from '../../../../models/api-response.models';
 import { ProductCreate } from '../product_sold';
 import {
-  InvoiceCreate,
-  InvoiceDocument,
-  InvoicePagination,
-  InvoiceParamsSelect,
+  OperationCreateInvoice,
+  ResponseDocumenInvoice,
+  ResponsePaginationDocumentInvoice,
 } from './invoices.entity';
 
 export interface InvoiceRepository {
   createInvoice(
-    invoice: InvoiceCreate,
+    invoice: OperationCreateInvoice,
     products: ProductCreate[],
-    options: OptionsDocumentResponse<InvoiceParamsSelect>,
-  ): Promise<ResponseData<InvoiceDocument>>;
+    options: OptionsDocumentResponse,
+  ): Promise<ResponseDataDocument<ResponseDocumenInvoice>>;
   updateStatusInvoice(
     account_id: string,
     invoice_id: string,
     status: 'unpaid' | 'canceled',
-    options: OptionsDocumentResponse<InvoiceParamsSelect>,
-  ): Promise<ResponseData<InvoiceDocument>>;
+    options: OptionsDocumentResponse,
+  ): Promise<ResponseDataDocument<ResponseDocumenInvoice>>;
   getInvoicesByCashRegister(
     account_id: string,
     cash_register_id: string,
-    options: OptionsPaginationResponse<InvoiceParamsSelect>,
-  ): Promise<ResponseData<any, InvoicePagination>>;
+    options: OptionsPaginationResponse,
+  ): Promise<ResponseDataPagination<ResponsePaginationDocumentInvoice>>;
   getInvoicesByAccount(
     account_id: string,
-    options: OptionsPaginationResponse<InvoiceParamsSelect>,
-  ): Promise<ResponseData<any, InvoicePagination>>;
+    options: OptionsPaginationResponse,
+  ): Promise<ResponseDataPagination<ResponsePaginationDocumentInvoice>>;
   getInvoiceById(
     account_id: string,
     invoice_id: string,
-    options: OptionsDocumentResponse<InvoiceParamsSelect>,
-  ): Promise<ResponseData<InvoiceDocument>>;
+    options: OptionsDocumentResponse,
+  ): Promise<ResponseDataDocument<ResponseDocumenInvoice>>;
 }

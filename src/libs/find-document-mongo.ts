@@ -55,6 +55,7 @@ export class FindDocumentMongo<ModelType = any, ResponseType = any> {
         },
       });
     } catch (error) {
+      console.log(error);
       return rf({
         code: 500,
         message: messages?.error || 'Error getting Item',
