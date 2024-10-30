@@ -22,10 +22,9 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
     EntityCashRegisters,
     ResponsePaginateDocumentCashRegisters
   >(cashRegisterModel).paginateAndSearch;
-  private findDocument = new FindDocumentMongo<
-    EntityCashRegisters,
-    ResponseDocumentCashRegisters
-  >(cashRegisterModel).findDocument;
+  private findDocument = new FindDocumentMongo<EntityCashRegisters, ResponseDocumentCashRegisters>(
+    cashRegisterModel,
+  ).findDocument;
   private model = cashRegisterModel;
 
   async getCashRegisters(
@@ -67,9 +66,7 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
     options: OptionsDocumentResponse,
   ): Promise<ResponseDataDocument<ResponseDocumentCashRegisters>> {
     const response_type = options.response_type || 'default';
-    const select = Array.isArray(options?.select)
-      ? [...options.select, ]
-      : [];
+    const select = Array.isArray(options?.select) ? [...options.select] : [];
     const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
       responseFormatter(response_type, res);
 
@@ -116,9 +113,7 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
     options: OptionsDocumentResponse,
   ): Promise<ResponseDataDocument<ResponseDocumentCashRegisters>> {
     const response_type = options.response_type || 'default';
-    const select = Array.isArray(options?.select)
-      ? [...options.select,]
-      : [];
+    const select = Array.isArray(options?.select) ? [...options.select] : [];
     const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
       responseFormatter(response_type, res);
 
@@ -252,9 +247,7 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
     options: OptionsDocumentResponse,
   ): Promise<any> {
     const response_type = options.response_type || 'default';
-    const select = Array.isArray(options?.select)
-      ? [...options.select,]
-      : [];
+    const select = Array.isArray(options?.select) ? [...options.select] : [];
     const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
       responseFormatter(response_type, res);
 
@@ -262,7 +255,7 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
       const cashRegister = await this.model
         .findOneAndUpdate(
           { account_id, mmid: cash_register_id },
-          { name: cash_register_data.name, pin: cash_register_data.pin },
+          { name: cash_register_data.name, pin: cash_register_data.pin, updated_at: new Date() },
           { new: true },
         )
         .select(select);
@@ -300,9 +293,7 @@ export class MongoCashRegisters implements RepositoryCashRegisters {
     options: OptionsDocumentResponse,
   ): Promise<ResponseDataDocument<ResponseDocumentCashRegisters>> {
     const response_type = options.response_type || 'default';
-    const select = Array.isArray(options?.select)
-      ? [...options.select, ]
-      : [];
+    const select = Array.isArray(options?.select) ? [...options.select] : [];
     const rf = (res: ResponseDataDocument<ResponseDocumentCashRegisters>) =>
       responseFormatter(response_type, res);
 
