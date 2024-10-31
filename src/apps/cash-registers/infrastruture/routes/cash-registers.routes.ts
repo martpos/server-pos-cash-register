@@ -24,13 +24,13 @@ route.get('/', getCashRegisters);
 route.get('/:cash_register_id', getACashRegister);
 route.post('/', schemaValidatorZod(createCashRegistersZod), createCashRegisters);
 route.put('/assign-inventory/:cash_register_id', assingInventoryCashRegister);
+route.put('/remove-assign-inventory/:cash_register_id', removeAssingInventoryCashRegister);
+route.put('/remove-assign-inventory-from-all', removeAssingInventoryFromAllCashRegisters);
 route.put(
   '/:cash_register_id',
   schemaValidatorZod(updateCashRegistersZod),
   updateCashRegisters,
 );
-route.delete('/assign-inventory/:cash_register_id', removeAssingInventoryCashRegister);
-route.delete('/assign-inventory-from-all', removeAssingInventoryFromAllCashRegisters);
 route.delete('/:cash_register_id', deleteCashRegisters);
 
 export { route as routeCashRegisters };
