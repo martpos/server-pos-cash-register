@@ -1,302 +1,190 @@
-import { ResponseData } from '../../../../models';
-import { CashClosingCreate, CashClosingRepository, CashClosingRes } from '../../domain';
-import { cashClosingModel as model } from '../models';
+import { pickKeys } from '../../../../helpers';
+import { FindDocumentMongo, PaginateAndSearchMongo } from '../../../../libs';
+import {
+  OptionsPaginationResponse,
+  ResponseDataPagination,
+  OptionsDocumentResponse,
+  ResponseDataDocument,
+} from '../../../../models/api-response.models';
+import { responseFormatter } from '../../../../utilities';
+import {
+  EntityCashClosing,
+  OperationOpenCash,
+  RepositoryCashClosings,
+  ResponseDocumentCashClosing,
+  ResponsePaginateDocumentCashClosing,
+} from '../../domain';
+import { cashClosingModel } from '../models';
 
-export class CashClosingMongo implements CashClosingRepository {
-  async getOpenCashRegister(created_by: string, cash_register_m_id: string): Promise<ResponseData<CashClosingRes>> {
-    const cashClosing = await model.findOne({ created_by, cash_register_m_id, is_open: true });
+export class MongoCashClosings implements RepositoryCashClosings {
+  private paginationAndSearch = new PaginateAndSearchMongo<
+    EntityCashClosing,
+    ResponsePaginateDocumentCashClosing
+  >(cashClosingModel).paginateAndSearch;
+  private findDocument = new FindDocumentMongo<EntityCashClosing, ResponseDocumentCashClosing>(
+    cashClosingModel,
+  ).findDocument;
+  private model = cashClosingModel;
 
-    if (!cashClosing) {
-      return {
-        code: 404,
-        message: 'Cash register is close',
-        is_error: true,
-        data: {
-          document: {
-            is_open: false,
-          },
+  async getCashClosingsByCashRegisterID(
+    account_id: string,
+    cash_register_id: string,
+    options: OptionsPaginationResponse,
+  ): Promise<ResponseDataPagination<ResponsePaginateDocumentCashClosing>> {
+    return await this.paginationAndSearch({
+      options,
+      filters: { account_id, cash_register_id },
+      searchFields: [
+        {
+          field: 'initial_cash',
+          value: options?.search,
         },
-      };
-    }
-
-    return {
-      code: 200,
-      message: 'Cash Register is open',
-      is_error: false,
-      data: {
-        document: cashClosing,
+        { field: 'final_cash', value: options?.search },
+      ],
+      messages: {
+        notFound: 'Cash closings not found',
+        found: 'Cash closings retrieved successfully',
+        error: 'Error retrieving cash closings',
       },
-    };
+    });
   }
-  async getAccountCashClosings(created_by: string): Promise<ResponseData<any, CashClosingRes>> {
+  async getCashClosingByID(
+    account_id: string,
+    cash_closing_id: string,
+    options: OptionsDocumentResponse,
+  ): Promise<ResponseDataDocument<ResponseDocumentCashClosing>> {
+    return await this.findDocument({
+      options,
+      filters: { account_id, mmid: cash_closing_id },
+      messages: {
+        notFound: 'Cash closing not found',
+        found: 'Cash closing retrieved successfully',
+        error: 'Error retrieving cash closing',
+      },
+    });
+  }
+  async getCurrentCashClosingByCashRegisterID(
+    account_id: string,
+    cash_register_id: string,
+    options: OptionsDocumentResponse,
+  ): Promise<ResponseDataDocument<ResponseDocumentCashClosing>> {
+    return await this.findDocument({
+      options,
+      filters: { account_id, cash_register_id },
+      sort: {
+        field: 'opened_at',
+        order: 'desc',
+      },
+      messages: {
+        notFound: 'No current cash closing found',
+        found: 'Current cash closing retrieved successfully',
+        error: 'Error retrieving current cash closing',
+      },
+    });
+  }
+  async openCashRegister(
+    cash_closing_data: OperationOpenCash,
+    options: OptionsDocumentResponse,
+  ): Promise<ResponseDataDocument<ResponseDocumentCashClosing>> {
+    const response_type = options.response_type || 'default';
+    const rf = (res: ResponseDataDocument<ResponseDocumentCashClosing>) =>
+      responseFormatter(response_type, res);
     try {
-      const cashClosings = await model.paginate({ created_by });
-
-      if (!cashClosings) {
-        return {
-          code: 404,
-          message: 'Cash Closings not found',
-          is_error: true,
-          data: null,
-        };
-      }
-
-      const docs = cashClosings.docs.map((d) => {
-        const doc: CashClosingRes = {
-          closed_at: d.closed_at,
-          is_open: d.is_open,
-          m_id: d.m_id,
-          money_generated: d.money_generated,
-          opened_at: d.opened_at,
-          total_products_sold: d.total_products_sold,
-          uuid: d.uuid,
-        };
-        return doc;
+      const verifyIsOpenCashRegister = await this.model.findOne({
+        account_id: cash_closing_data.account_id,
+        cash_register_id: cash_closing_data.cash_register_id,
+        closure_status: true,
       });
 
-      return {
-        message: 'Cash Closings',
-        code: 200,
-        is_error: false,
-        data: {
-          pagination: {
-            docs,
-            current_page: cashClosings.page,
-            limit: cashClosings.limit,
-            total_items: cashClosings.totalDocs,
-            total_page: cashClosings.totalPages,
-          },
-        },
-      };
-    } catch (error) {
-      return {
-        code: 500,
-        message: 'Internal Server Error',
-        is_error: true,
-        data: null,
-      };
-    }
-  }
-  async getCashClosingsByRegister(created_by: string, m_id: string): Promise<ResponseData<any, CashClosingRes>> {
-    if (!m_id) {
-      return {
-        code: 400,
-        message: 'Cash register m-id is required',
-        is_error: true,
-        data: null,
-      };
-    }
-
-    try {
-      const cashClosings = await model.paginate({ created_by, cash_register_m_id: m_id });
-
-      if (!cashClosings) {
-        return {
-          code: 404,
-          message: 'Cash Closings not found',
-          is_error: true,
-          data: null,
-        };
-      }
-
-      const docs = cashClosings.docs.map((d) => {
-        const doc: CashClosingRes = {
-          closed_at: d.closed_at,
-          is_open: d.is_open,
-          m_id: d.m_id,
-          money_generated: d.money_generated,
-          opened_at: d.opened_at,
-          total_products_sold: d.total_products_sold,
-          uuid: d.uuid,
-        };
-        return doc;
-      });
-
-      return {
-        message: 'Cash Closings',
-        code: 200,
-        is_error: false,
-        data: {
-          pagination: {
-            docs,
-            current_page: cashClosings.page,
-            limit: cashClosings.limit,
-            total_items: cashClosings.totalDocs,
-            total_page: cashClosings.totalPages,
-          },
-        },
-      };
-    } catch (error) {
-      return {
-        code: 500,
-        message: 'Internal Server Error',
-        is_error: true,
-        data: null,
-      };
-    }
-  }
-  async getCashClosingById(created_by: string, cash_closing_m_id: string): Promise<ResponseData<CashClosingRes>> {
-    if (!cash_closing_m_id) {
-      return {
-        code: 400,
-        message: 'Cash closing m-id is required',
-        is_error: true,
-        data: null,
-      };
-    }
-    try {
-      const cashClosing = await model.findOne({ created_by, m_id: cash_closing_m_id });
-
-      if (!cashClosing) {
-        return {
-          code: 404,
-          message: 'Cash Closing not found',
-          is_error: true,
-          data: null,
-        };
-      }
-
-      return {
-        code: 200,
-        message: 'Cash Closing',
-        is_error: false,
-        data: {
-          document: {
-            closed_at: cashClosing.closed_at,
-            is_open: cashClosing.is_open,
-            m_id: cashClosing.m_id,
-            money_generated: cashClosing.money_generated,
-            opened_at: cashClosing.opened_at,
-            total_products_sold: cashClosing.total_products_sold,
-            uuid: cashClosing.uuid,
-          },
-        },
-      };
-    } catch (error) {
-      return {
-        code: 500,
-        message: 'Internal Server Error',
-        is_error: true,
-        data: null,
-      };
-    }
-  }
-  async openCashRegister(cash_closing: CashClosingCreate): Promise<ResponseData<CashClosingRes>> {
-    if (!cash_closing.cash_register_m_id) {
-      return {
-        code: 400,
-        message: 'Cash register m-id is required',
-        is_error: true,
-        data: null,
-      };
-    }
-    try {
-      const cashClosing = await model.findOne({
-        created_by: cash_closing.created_by,
-        cash_register_m_id: cash_closing.cash_register_m_id,
-        is_open: true,
-      });
-
-      if (cashClosing && cashClosing?.is_open === true) {
-        return {
-          code: 200,
-          message: 'Cash Register is already open',
+      if (verifyIsOpenCashRegister) {
+        return rf({
+          code: 400,
+          data: undefined,
           is_error: false,
-          data: {
-            document: {
-              uuid: cashClosing.uuid,
-              m_id: cashClosing.m_id,
-              is_open: cashClosing.is_open,
-            },
-          },
-        };
-      } else {
-        const newCashClosing = await model.create(cash_closing);
-
-        if (!newCashClosing) {
-          return {
-            code: 500,
-            message: 'Failed to create Cash Closing',
-            is_error: true,
-            data: null,
-          };
-        }
-
-        return {
-          code: 200,
-          message: 'Cash closing opened',
-          is_error: false,
-          data: {
-            document: {
-              closed_at: newCashClosing.closed_at,
-              is_open: newCashClosing.is_open,
-              m_id: newCashClosing.m_id,
-              money_generated: newCashClosing.money_generated,
-              opened_at: newCashClosing.opened_at,
-              total_products_sold: newCashClosing.total_products_sold,
-              uuid: newCashClosing.uuid,
-            },
-          },
-        };
+          message: 'Cash register is already open',
+        });
       }
-    } catch (error: any) {
+
+      const cashClosingOpened = await this.model.create(cash_closing_data);
+
+      const allPropertiesSelect: ResponseDocumentCashClosing = {
+        branch_id: cashClosingOpened.branch_id,
+        employee_id: cashClosingOpened.employee_id,
+        closure_status: cashClosingOpened.closure_status,
+        initial_cash: cashClosingOpened.initial_cash,
+        final_cash: cashClosingOpened.initial_cash,
+        opened_at: cashClosingOpened.opened_at,
+        closed_at: cashClosingOpened.closed_at,
+        mmid: cashClosingOpened.mmid,
+        cash_register_id: cashClosingOpened.cash_register_id,
+      };
+
+      const propeties = options?.select
+        ? pickKeys(allPropertiesSelect, options.select as any)
+        : allPropertiesSelect;
+
+      return rf({
+        code: 200,
+        data: { document: propeties },
+        is_error: false,
+        message: 'Cash register opened successfully',
+      });
+    } catch (error) {
       console.log(error);
-      return {
+      return rf({
         code: 500,
-        message: `Internal Server Error: ${error?.message}`,
+        data: undefined,
         is_error: true,
-        data: null,
-      };
+        message: 'Unable to open cash register',
+      });
     }
   }
-  async closeCashClosing(created_by: string, m_id: string): Promise<ResponseData<CashClosingRes>> {
-    if (!m_id) {
-      return {
-        code: 400,
-        message: 'Cash register m-id is required',
-        is_error: true,
-        data: null,
-      };
-    }
+  async closeCashRegister(
+    account_id: string,
+    cash_register_id: string,
+    final_cash: number,
+    options: OptionsDocumentResponse,
+  ): Promise<ResponseDataDocument<ResponseDocumentCashClosing>> {
+    const response_type = options.response_type || 'default';
+    const rf = (res: ResponseDataDocument<ResponseDocumentCashClosing>) =>
+      responseFormatter(response_type, res);
     try {
-      const cashClosing = await model.findOneAndUpdate(
-        { created_by, cash_register_m_id: m_id, is_open: true },
-        { is_open: false, closed_at: new Date() },
-        { new: true },
-      );
+      const cashClosingClosed = await this.model
+        .findOneAndUpdate(
+          { account_id, cash_register_id: cash_register_id, closure_status: true },
+          {
+            final_cash,
+            closed_at: new Date(),
+            closure_status: false,
+          },
+          {
+            new: true,
+          },
+        )
+        .sort('-opened_at');
 
-      if (!cashClosing) {
-        return {
+      if (!cashClosingClosed) {
+        return rf({
           code: 404,
-          message: 'Cash Closing not found',
-          is_error: true,
-          data: null,
-        };
+          data: undefined,
+          is_error: false,
+          message: 'Cash register is not open',
+        });
       }
 
-      return {
+      return rf({
         code: 200,
-        message: 'Cash closing closed',
+        data: { document: cashClosingClosed },
         is_error: false,
-        data: {
-          document: {
-            closed_at: cashClosing.closed_at,
-            is_open: cashClosing.is_open,
-            m_id: cashClosing.m_id,
-            money_generated: cashClosing.money_generated,
-            opened_at: cashClosing.opened_at,
-            total_products_sold: cashClosing.total_products_sold,
-            uuid: cashClosing.uuid,
-          },
-        },
-      };
+        message: 'Cash register closed successfully',
+      });
     } catch (error) {
-      return {
+      return rf({
         code: 500,
-        message: 'Internal Server Error',
+        data: undefined,
         is_error: true,
-        data: null,
-      };
+        message: 'Unable to close cash register',
+      });
     }
   }
 }

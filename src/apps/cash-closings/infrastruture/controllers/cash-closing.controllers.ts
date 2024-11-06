@@ -1,42 +1,153 @@
 import { Request, Response } from 'express';
-import { CashClosingUseCases } from '../../app';
+import { UseCasesCashClosing } from '../../app';
 
-export class CashClosingController {
-  constructor(private use: CashClosingUseCases) {}
+export class ControllersCashClosing {
+  constructor(private use: UseCasesCashClosing) {}
 
-  public getAccountCashClosings = async (req: Request, res: Response) => {
-    const { auth } = req;
-    const data = await this.use.getAccountCashClosings(auth.id);
-    return res.status(data.code).json(data);
+  public getCashClosingsByCashRegisterID = async (req: Request, res: Response) => {
+    try {
+      const auth = req.auth;
+      const query = req.query;
+      const lang = req.lang;
+      const translations = req.translations;
+      const { cash_register_id } = req.params;
+
+      const data = await this.use.getCashClosingsByCashRegisterID(auth.id, cash_register_id, {
+        translations,
+        language: lang,
+        limit: Number(query.limit) || 10,
+        page: Number(query.page) || 1,
+        sort: query.sort ? String(query.sort) : undefined,
+        search: query.search ? String(query.search) : undefined,
+        select: query.select ? String(query.select).split(',') : undefined,
+        response_type: query.response_type ? (String(query.response_type) as any) : undefined,
+      });
+
+      return res.status(data.code || 200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        code: 500,
+        is_error: true,
+        message: 'Internal Server Error',
+        data: undefined,
+      });
+    }
   };
 
-  public getCashClosingsByRegister = async (req: Request, res: Response) => {
-    const { auth, params } = req;
-    const data = await this.use.getCashClosingsByRegister(auth.id, params.cash_register_m_id);
-    return res.status(data.code).json(data);
+  public getCashClosingByID = async (req: Request, res: Response) => {
+    try {
+      const auth = req.auth;
+      const translations = req.translations;
+      const lang = req.lang;
+      const query = req.query;
+      const { cash_closing_id } = req.params;
+
+      const data = await this.use.getCashClosingByID(auth.id, cash_closing_id, {
+        translations,
+        language: lang,
+        select: query.select ? String(query.select).split(',') : undefined,
+        response_type: query.response_type ? (String(query.response_type) as any) : undefined,
+      });
+
+      return res.status(data.code || 200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        code: 500,
+        is_error: true,
+        message: 'Internal Server Error',
+        data: undefined,
+      });
+    }
+  };
+
+  public getCurrentCashClosingByCashRegisterID = async (req: Request, res: Response) => {
+    try {
+      const auth = req.auth;
+      const translations = req.translations;
+      const lang = req.lang;
+      const query = req.query;
+      const { cash_register_id } = req.params;
+
+      const data = await this.use.getCurrentCashClosingByCashRegisterID(auth.id, cash_register_id, {
+        translations,
+        language: lang,
+        select: query.select ? String(query.select).split(',') : undefined,
+        response_type: query.response_type ? (String(query.response_type) as any) : undefined,
+      });
+
+      return res.status(data.code || 200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        code: 500,
+        is_error: true,
+        message: 'Internal Server Error',
+        data: undefined,
+      });
+    }
   };
 
   public openCashRegister = async (req: Request, res: Response) => {
-    const { auth, body } = req;
-    const data = await this.use.openCashRegister(auth.id, body.cash_register_m_id);
-    return res.status(data.code).json(data);
+    try {
+      const auth = req.auth;
+      const translations = req.translations;
+      const lang = req.lang;
+      const query = req.query;
+
+      const data = await this.use.openCashRegister(
+        {
+          initial_cash: req.body.initial_cash,
+          cash_register_id: req.body.cash_register_id,
+          account_id: auth.id,
+          branch_id: null,
+          employee_id: null,
+        },
+        {
+          translations,
+          language: lang,
+          select: query.select ? String(query.select).split(',') : undefined,
+          response_type: query.response_type ? (String(query.response_type) as any) : undefined,
+        },
+      );
+
+      return res.status(data.code || 200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        code: 500,
+        is_error: true,
+        message: 'Internal Server Error',
+        data: undefined,
+      });
+    }
   };
 
-  public getCashClosingById = async (req: Request, res: Response) => {
-    const { auth, params } = req;
-    const data = await this.use.getCashClosingById(auth.id, params.cash_closing_m_id);
-    return res.status(data.code).json(data);
-  };
+  public closeCashRegister = async (req: Request, res: Response) => {
+    try {
+      const auth = req.auth;
+      const translations = req.translations;
+      const lang = req.lang;
+      const query = req.query;
+      const { cash_register_id } = req.params;
 
-  public closeCashClosing = async (req: Request, res: Response) => {
-    const { auth, params } = req;
-    const data = await this.use.closeCashClosing(auth.id, params.cash_register_m_id);
-    return res.status(data.code).json(data);
-  };
+      const data = await this.use.closeCashRegister(
+        auth.id,
+        cash_register_id,
+        req.body.final_cash,
+        {
+          translations,
+          language: lang,
+          select: query.select ? String(query.select).split(',') : undefined,
+          response_type: query.response_type ? (String(query.response_type) as any) : undefined,
+        },
+      );
 
-  public getOpenCashRegister = async (req: Request, res: Response) => {
-    const { auth, params } = req;
-    const data = await this.use.getOpenCashRegister(auth.id, params.cash_register_m_id);
-    return res.status(data.code).json(data);
+      return res.status(data.code || 200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        code: 500,
+        is_error: true,
+        message: 'Internal Server Error',
+        data: undefined,
+      });
+    }
   };
 }

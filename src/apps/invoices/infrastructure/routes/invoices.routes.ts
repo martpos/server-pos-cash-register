@@ -8,13 +8,18 @@ import { schemaValidatorZod } from '../../../../middleware';
 export const invoiceRoute = Router();
 const invoiceRepo = new Repository();
 const invoiceUseCases = new UseCases(invoiceRepo);
-const { createInvoice, getInvoiceById, getInvoicesByAccount, getInvoicesByCashRegister, updateStatusInvoice } =
-  new Controller(invoiceUseCases);
+const {
+  createInvoice,
+  getInvoiceById,
+  getInvoicesByAccount,
+  getInvoicesByCashRegister,
+  updateStatusInvoice,
+} = new Controller(invoiceUseCases);
 
 const route = invoiceRoute;
 
-route.get('/getInvoicesByAccount', getInvoicesByAccount);
-route.get('/getInvoicesByCashRegister/:cash_register_id', getInvoicesByCashRegister);
-route.get('/getInvoiceById/:invoice_id', getInvoiceById);
-route.post('/createInvoice', schemaValidatorZod(InvoiceCreateSchema), createInvoice);
-route.put('/updateStatusInvoice/:invoice_id', schemaValidatorZod(InvoiceUpdateSchema), updateStatusInvoice);
+route.get('/', getInvoicesByAccount);
+route.get('/cash-registers/:cash_register_id', getInvoicesByCashRegister);
+route.get('/:invoice_id', getInvoiceById);
+route.post('/', schemaValidatorZod(InvoiceCreateSchema), createInvoice);
+route.put('/status/:invoice_id', schemaValidatorZod(InvoiceUpdateSchema), updateStatusInvoice);

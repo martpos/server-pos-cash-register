@@ -1,81 +1,132 @@
 import mongoose from 'mongoose';
-import { OptionsDocumentResponse, OptionsPaginationResponse, ResponseData } from '../../../../models';
-import { calculateInvoice, formatResponseByType, pickProperties } from '../../../../utils';
+import { calculateInvoice, pickProperties } from '../../../../utils';
 import {
   DecreaseQuantityProduct,
   InvoiceCreate,
-  InvoiceDocument,
-  InvoicePagination,
-  InvoiceParamsSelect,
+  InvoiceEntity,
   InvoiceRepository,
   ProductCreate,
+  ResponseDocumenInvoice,
+  ResponsePaginationDocumentInvoice,
 } from '../../domain';
 import { invoiceModel, productSoldModel } from '../models';
 import { decreaseProductsQuantityService } from '../../../../services';
+import {
+  OptionsDocumentResponse,
+  OptionsPaginationResponse,
+  ResponseDataDocument,
+  ResponseDataPagination,
+} from '../../../../models/api-response.models';
+import { responseFormatter } from '../../../../utilities';
+import { FindDocumentMongo, PaginateAndSearchMongo } from '../../../../libs';
 
 export class InvoiceMongo implements InvoiceRepository {
+  private paginationAndSearch = new PaginateAndSearchMongo<
+    InvoiceEntity,
+    ResponsePaginationDocumentInvoice
+  >(invoiceModel).paginateAndSearch;
+  private findDocument = new FindDocumentMongo<InvoiceEntity, ResponseDocumenInvoice>(invoiceModel)
+    .findDocument;
+  private model = invoiceModel;
+
+  async getInvoicesByAccount(
+    account_id: string,
+    options: OptionsPaginationResponse,
+  ): Promise<ResponseDataPagination<ResponsePaginationDocumentInvoice>> {
+    return await this.paginationAndSearch({
+      options,
+      filters: { account_id },
+      searchFields: [{ field: 'invoice_number', value: options?.search }],
+      messages: {
+        error: 'Error getting invoices data',
+        found: 'Invoices retrieved successfully',
+        notFound: 'No invoices found for this cash register',
+      },
+    });
+  }
+
   async updateStatusInvoice(
     account_id: string,
     invoice_id: string,
     status: 'unpaid' | 'canceled',
-    options?: OptionsDocumentResponse<InvoiceParamsSelect>,
-  ): Promise<ResponseData<InvoiceDocument>> {
+    options: OptionsDocumentResponse,
+  ): Promise<ResponseDataDocument<ResponseDocumenInvoice>> {
     const select = [...(options?.select ?? []), '-_id'];
+    const response_type = options.response_type || 'default';
+    const rf = (res: ResponseDataDocument<ResponseDocumenInvoice>) =>
+      responseFormatter(response_type, res);
 
-    const invoice = await invoiceModel
-      .findOneAndUpdate({ account_id, mmid: invoice_id }, { invoice_status: status }, { new: true })
-      .select(select);
+    try {
+      const invoice = await this.model
+        .findOneAndUpdate(
+          { account_id, mmid: invoice_id },
+          { invoice_status: status, updated_at: new Date() },
+          { new: true },
+        )
+        .select(select);
 
-    if (!invoice) {
-      return formatResponseByType(options?.response_type, {
-        code: 404,
-        message: 'Invoice not found.',
-        data: null,
+      if (!invoice) {
+        return rf({
+          code: 404,
+          message: 'Invoice not found.',
+          data: undefined,
+          is_error: true,
+        });
+      }
+
+      return rf({
+        code: 200,
+        message: 'Invoice status updated successfully.',
+        data: { document: invoice },
+        is_error: false,
+      });
+    } catch (error) {
+      return rf({
+        code: 500,
+        message: 'Unable to update invoice status.',
+        data: undefined,
         is_error: true,
       });
     }
-
-    return formatResponseByType(options?.response_type, {
-      code: 200,
-      message: 'Invoice status updated successfully.',
-      data: { document: invoice },
-      is_error: false,
-    });
   }
   async createInvoice(
     invoice: InvoiceCreate,
     products: ProductCreate[],
-    options?: OptionsDocumentResponse<InvoiceParamsSelect>,
-  ): Promise<ResponseData<InvoiceDocument>> {
+    options: OptionsDocumentResponse,
+  ): Promise<ResponseDataDocument<ResponseDocumenInvoice>> {
+    const response_type = options.response_type || 'default';
+    const rf = (res: ResponseDataDocument<ResponseDocumenInvoice>) =>
+      responseFormatter(response_type, res);
+
     const session = await mongoose.startSession();
     session.startTransaction();
 
     try {
       if (products.length === 0) {
-        return {
+        return rf({
           code: 400,
           message: 'At least one product must be sold.',
-          data: null,
+          data: undefined,
           is_error: true,
-        };
+        });
       }
 
       if (invoice.invoice_status === 'canceled') {
-        return {
+        return rf({
           code: 400,
           message: "can't create a cancelled invoice",
-          data: null,
+          data: undefined,
           is_error: true,
-        };
+        });
       }
 
       if (invoice.invoice_status === 'unpaid') {
-        return {
+        return rf({
           code: 400,
           message: 'The invoice status must be either "paid" or "pending".',
-          data: null,
+          data: undefined,
           is_error: true,
-        };
+        });
       }
 
       const {
@@ -94,21 +145,21 @@ export class InvoiceMongo implements InvoiceRepository {
         (invoice.invoice_status === 'paid' && money_received < total_money) ||
         (invoice.invoice_status === 'pending' && money_received < 0)
       ) {
-        return {
+        return rf({
           code: 400,
           message: `The money received ${invoice.money_received} is less than the required amount ${total_money} for the invoice.`,
-          data: null,
+          data: undefined,
           is_error: true,
-        };
+        });
       }
 
       if (change_given < 0) {
-        return {
+        return rf({
           code: 400,
           message: 'The change given is less than zero.',
-          data: null,
+          data: undefined,
           is_error: true,
-        };
+        });
       }
 
       const invoiceCalculated: InvoiceCreate = {
@@ -125,9 +176,12 @@ export class InvoiceMongo implements InvoiceRepository {
       };
 
       try {
-        const newInvoice = await invoiceModel.create([invoiceCalculated], { session });
+        const newInvoice = await this.model.create([invoiceCalculated], { session });
 
-        const productsSoldData = products.map((product) => ({ ...product, invoice_id: newInvoice[0].mmid }));
+        const productsSoldData = products.map((product) => ({
+          ...product,
+          invoice_id: newInvoice[0].mmid,
+        }));
 
         await productSoldModel.insertMany(productsSoldData, { session, ordered: false });
 
@@ -143,13 +197,16 @@ export class InvoiceMongo implements InvoiceRepository {
           for (let attempt = 1; attempt <= retries; attempt++) {
             try {
               await decreaseProductsQuantityService(decreaseQuantityProduct, {
-                language: options?.language,
+                language: options.language,
+                translations: options.translations,
                 response_type: 'code',
               });
               return;
             } catch (error: any) {
               if (attempt === retries) {
-                throw new Error(`Error while trying to decrease products quantity: ${error.message}`);
+                throw new Error(
+                  `Error while trying to decrease products quantity: ${error.message}`,
+                );
               }
               await new Promise((resolve) => setTimeout(resolve, 500));
             }
@@ -160,7 +217,7 @@ export class InvoiceMongo implements InvoiceRepository {
 
         await session.commitTransaction();
 
-        const AllPropertiesInvoice: InvoiceDocument = {
+        const AllPropertiesInvoice: ResponseDocumenInvoice = {
           mmid: newInvoice[0].mmid,
           invoice_number: newInvoice[0].invoice_number,
           issue_date: newInvoice[0].issue_date,
@@ -180,173 +237,75 @@ export class InvoiceMongo implements InvoiceRepository {
           employee_id: newInvoice[0].employee_id,
           profit: newInvoice[0].profit,
           losses: newInvoice[0].losses,
+          cash_closing_id: newInvoice[0].cash_closing_id,
+          profit_plus_taxes: newInvoice[0].profit_plus_taxes,
+          subtotal: newInvoice[0].subtotal,
+          taxes_amount: newInvoice[0].taxes_amount,
+          created_at: newInvoice[0].created_at,
+          updated_at: newInvoice[0].updated_at,
         };
 
         const invoiceCreated = options?.select
           ? pickProperties(AllPropertiesInvoice, options.select as any)
           : AllPropertiesInvoice;
 
-        const response = formatResponseByType(options?.response_type, {
+        return rf({
           code: 201,
           is_error: false,
           message: 'Invoice created successfully',
           data: { document: invoiceCreated },
         });
-
-        return response;
       } catch (error) {
         await session.abortTransaction();
         console.log(error);
-        return {
+        return rf({
           code: 500,
           message: 'Error creating invoice or products',
           is_error: true,
-          data: null,
-        };
+          data: undefined,
+        });
       } finally {
         session.endSession();
       }
     } catch (error) {
-      return {
+      return rf({
         code: 500,
         message: 'Error creating invoice',
         is_error: true,
-        data: null,
-      };
+        data: undefined,
+      });
     }
   }
   async getInvoicesByCashRegister(
     account_id: string,
     cash_register_id: string,
-    options?: OptionsPaginationResponse<InvoiceParamsSelect>,
-  ): Promise<ResponseData<any, InvoicePagination>> {
-    const sort = options?.sort ? { [options.sort]: -1 } : {};
-
-    try {
-      const invoices = await invoiceModel.paginate(
-        { account_id, cash_register_id },
-        {
-          page: options?.page ?? 1,
-          limit: options?.limit ?? 10,
-          sort: sort,
-          select: options?.select ? [...options.select, '-_id'] : undefined,
-        },
-      );
-
-      if (!invoices) {
-        return formatResponseByType(options?.response_type, {
-          code: 404,
-          message: 'No invoices found for this cash register',
-          is_error: true,
-          data: null,
-        });
-      }
-
-      return formatResponseByType(options?.response_type, {
-        code: 200,
-        message: 'Invoices retrieved successfully',
-        is_error: false,
-        data: {
-          pagination: {
-            current_page: invoices.page,
-            docs: invoices.docs,
-            limit: invoices.limit,
-            total_items: invoices.totalDocs,
-            total_page: invoices.totalPages,
-          },
-        },
-      });
-    } catch (error) {
-      return {
-        code: 500,
-        message: 'Error getting invoices data',
-        data: null,
-        is_error: true,
-      };
-    }
+    options: OptionsPaginationResponse,
+  ): Promise<ResponseDataPagination<ResponsePaginationDocumentInvoice>> {
+    return await this.paginationAndSearch({
+      options,
+      filters: { account_id, cash_register_id },
+      searchFields: [{ field: 'invoice_number', value: options?.search }],
+      messages: {
+        error: 'Error getting invoices data',
+        found: 'Invoices retrieved successfully',
+        notFound: 'No invoices found for this cash register',
+      },
+    });
   }
-  async getInvoicesByAccount(
-    account_id: string,
-    options?: OptionsPaginationResponse<InvoiceParamsSelect>,
-  ): Promise<ResponseData<any, InvoicePagination>> {
-    const sort = options?.sort ? { [options.sort]: -1 } : {};
 
-    try {
-      const invoices = await invoiceModel.paginate(
-        { account_id },
-        {
-          page: options?.page ?? 1,
-          limit: options?.limit ?? 10,
-          sort: sort,
-          select: options?.select ? [...options.select, '-_id'] : undefined,
-        },
-      );
-
-      if (!invoices) {
-        return formatResponseByType(options?.response_type, {
-          code: 404,
-          message: 'No invoices found for this cash register',
-          is_error: true,
-          data: null,
-        });
-      }
-
-      return formatResponseByType(options?.response_type, {
-        code: 200,
-        message: 'Invoices retrieved successfully',
-        is_error: false,
-        data: {
-          pagination: {
-            current_page: invoices.page,
-            docs: invoices.docs,
-            limit: invoices.limit,
-            total_items: invoices.totalDocs,
-            total_page: invoices.totalPages,
-          },
-        },
-      });
-    } catch (error) {
-      return {
-        code: 500,
-        message: 'Error getting invoices data',
-        data: null,
-        is_error: true,
-      };
-    }
-  }
   async getInvoiceById(
     account_id: string,
     invoice_id: string,
-    options?: OptionsDocumentResponse<InvoiceParamsSelect>,
-  ): Promise<ResponseData<InvoiceDocument>> {
-    try {
-      const select = [...(options?.select ?? []), '-_id'];
-      const invoice = await invoiceModel.findOne({ account_id, mmid: invoice_id }).select(select);
-
-      if (!invoice) {
-        return formatResponseByType(options?.response_type, {
-          code: 404,
-          message: 'Invoice not found',
-          is_error: true,
-          data: null,
-        });
-      }
-
-      return formatResponseByType(options?.response_type, {
-        code: 200,
-        message: 'Invoice retrieved successfully',
-        is_error: false,
-        data: {
-          document: invoice,
-        },
-      });
-    } catch (error) {
-      return {
-        code: 500,
-        message: 'Error getting invoice data',
-        data: null,
-        is_error: true,
-      };
-    }
+    options: OptionsDocumentResponse,
+  ): Promise<ResponseDataDocument<ResponseDocumenInvoice>> {
+    return await this.findDocument({
+      options,
+      filters: { account_id, mmid: invoice_id },
+      messages: {
+        notFound: 'Invoice not found',
+        found: 'Invoice retrieved successfully',
+        error: 'Error retrieving invoice',
+      },
+    });
   }
 }

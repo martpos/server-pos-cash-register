@@ -1,8 +1,8 @@
 import jwt from 'jsonwebtoken';
 import { NextFunction, Request, Response } from 'express';
 import { config } from 'dotenv';
-import { JwtPayload } from '../types';
 import { axiosInstanceAuth } from '../services/axios-instance-auth';
+import { Auth } from '../../types';
 
 config();
 
@@ -29,7 +29,7 @@ export const VerifyJwtToken = (req: Request, res: Response, next: NextFunction) 
       }
 
       if (data) {
-        const jwtData = data as JwtPayload;
+        const jwtData = data as Auth;
 
         req.auth = {
           id: jwtData.id,
